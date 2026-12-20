@@ -1,0 +1,63 @@
+
+name: Liquid Glass Debug APK
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-android-debug:
+    name: Build Android Debug APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Set up Java
+        uses: actions/setup-java@v5
+        with:
+          distribution: zulu
+          java-version: "21"
+          cache: gradle
+          cache-dependency-path: |
+            android/*.gradle*
+            android/**/gradle-wrapper.properties
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version-file: pubspec.yaml
+          cache: true
+
+      - name: Check and apply Liquid Glass patch
+        shell: bash
+        run: |
+          git apply --check PiliPlus-liquid-glass.patch
+          git apply PiliPlus-liquid-glass.patch
+
+      - name: Apply PiliPlus Flutter patches
+        shell: pwsh
+        run: lib/scripts/patch.ps1 android
+
+      - name: Prepare build metadata
+        shell: pwsh
+        run: lib/scripts/build.ps1 android
+
+      - name: Build Debug APKs
+        run: |
+          flutter build apk --debug --split-per-abi --dart-define-from-file=pili_release.json --no-pub
+
+      - name: Upload Debug APKs
+        uses: actions/upload-artifact@v7
+        with:
+          name: PiliPlus-liquid-glass-debug
+          path: build/app/outputs/flutter-apk/*.apk
+          if-no-files-found: error
+          retention-days: 7
