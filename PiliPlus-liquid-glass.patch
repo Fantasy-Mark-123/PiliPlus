@@ -184,52 +184,186 @@ index 485b362..74760fc 100644
          contentPadding: const EdgeInsets.symmetric(vertical: 16),
          titleTextStyle: theme.textTheme.bodyMedium,
 diff --git a/lib/common/widgets/floating_navigation_bar.dart b/lib/common/widgets/floating_navigation_bar.dart
-index aa4f84e..7fd6c61 100644
+index aa4f84e..edc5360 100644
 --- a/lib/common/widgets/floating_navigation_bar.dart
 +++ b/lib/common/widgets/floating_navigation_bar.dart
-@@ -2,6 +2,7 @@
+@@ -2,8 +2,11 @@
  // Use of this source code is governed by a BSD-style license that can be
  // found in the LICENSE file.
  
 +import 'package:PiliPlus/common/widgets/liquid_glass/liquid_glass.dart';
  import 'package:PiliPlus/common/widgets/view_safe_area.dart';
  import 'package:PiliPlus/utils/extension/theme_ext.dart';
++import 'package:liquid_glass_shader/liquid_glass_shader.dart'
++    show LiquidTabBar, LiquidTabBarMetrics;
  import 'package:material_ui/material_ui.dart';
-@@ -73,60 +74,76 @@ class FloatingNavigationBar extends StatelessWidget {
+ 
+ const double _kMaxLabelTextScaleFactor = 1.3;
+@@ -57,12 +60,78 @@ class FloatingNavigationBar extends StatelessWidget {
+   final EdgeInsetsGeometry? labelPadding;
+   final double bottomPadding;
+ 
++  /// The normal height of the floating bar.
++  static const double barHeight = _kNavigationHeight;
++
++  /// The space the bar reserves on each side of its glass.
++  static const double itemWidth = _kIndicatorWidth;
++
++  /// The default gap between the bar and the bottom safe area.
++  static const double defaultBottomPadding = 8.0;
++
++  /// The width the bar occupies for [count] destinations.
++  static double widthFor(int count) => count * _kIndicatorWidth;
++
+   VoidCallback _handleTap(int index) {
+     return onDestinationSelected != null
+         ? () => onDestinationSelected!(index)
+         : () {};
+   }
+ 
++  Widget _buildLiquidTab(
++    BuildContext context,
++    FloatingNavigationDestination destination,
++    bool active,
++    NavigationDestinationLabelBehavior labelBehavior,
++  ) {
++    final navigationBarTheme = NavigationBarTheme.of(context);
++    final defaults = _NavigationBarDefaultsM3(context);
++    const selectedStates = <WidgetState>{WidgetState.selected};
++    const unselectedStates = <WidgetState>{};
++    const disabledStates = <WidgetState>{WidgetState.disabled};
++    final states = !destination.enabled
++        ? disabledStates
++        : active
++        ? selectedStates
++        : unselectedStates;
++    final iconTheme =
++        navigationBarTheme.iconTheme?.resolve(states) ??
++        defaults.iconTheme!.resolve(states)!;
++    final labelStyle =
++        labelTextStyle?.resolve(states) ??
++        navigationBarTheme.labelTextStyle?.resolve(states) ??
++        defaults.labelTextStyle!.resolve(states);
++    final effectiveLabelPadding =
++        labelPadding ??
++        navigationBarTheme.labelPadding ??
++        defaults.labelPadding!;
++    final showLabel =
++        labelBehavior == NavigationDestinationLabelBehavior.alwaysShow ||
++        (labelBehavior == NavigationDestinationLabelBehavior.onlyShowSelected &&
++            active);
++
++    return Column(
++      mainAxisSize: MainAxisSize.min,
++      mainAxisAlignment: MainAxisAlignment.center,
++      children: [
++        IconTheme.merge(
++          data: iconTheme,
++          child: active
++              ? destination.selectedIcon ?? destination.icon
++              : destination.icon,
++        ),
++        if (showLabel)
++          Padding(
++            padding: effectiveLabelPadding,
++            child: MediaQuery.withClampedTextScaling(
++              maxScaleFactor: _kMaxLabelTextScaleFactor,
++              child: Text(destination.label, style: labelStyle),
++            ),
++          ),
++      ],
++    );
++  }
++
+   @override
+   Widget build(BuildContext context) {
+     final defaults = _NavigationBarDefaultsM3(context);
+@@ -73,60 +142,96 @@ class FloatingNavigationBar extends StatelessWidget {
          navigationBarTheme.labelBehavior ??
          defaults.labelBehavior!;
  
-+    final navigationItems = Padding(
-+      padding: _kIndicatorPadding,
-+      child: Row(
-+        crossAxisAlignment: .stretch,
-+        children: <Widget>[
-+          for (int i = 0; i < destinations.length; i++)
-+            Expanded(
-+              child: _SelectableAnimatedBuilder(
-+                duration: animationDuration,
-+                isSelected: i == selectedIndex,
-+                builder: (context, animation) {
-+                  return _NavigationDestinationInfo(
-+                    index: i,
-+                    selectedIndex: selectedIndex,
-+                    totalNumberOfDestinations: destinations.length,
-+                    selectedAnimation: animation,
-+                    labelBehavior: effectiveLabelBehavior,
-+                    indicatorColor: indicatorColor,
-+                    indicatorShape: indicatorShape,
-+                    overlayColor: overlayColor,
-+                    onTap: _handleTap(i),
-+                    labelTextStyle: labelTextStyle,
-+                    labelPadding: labelPadding,
-+                    child: destinations[i],
-+                  );
-+                },
-+              ),
-+            ),
++    final glassDestinations = destinations
++        .whereType<FloatingNavigationDestination>()
++        .toList(growable: false);
++    final useLiquidTabBar =
++        liquidGlassEnabled && glassDestinations.length == destinations.length;
++
++    Widget bar;
++    if (useLiquidTabBar) {
++      bar = LiquidTabBar(
++        tabCount: destinations.length,
++        selectedIndex: selectedIndex,
++        onSelected: onDestinationSelected ?? (_) {},
++        metrics: const LiquidTabBarMetrics(
++          thickness: _kNavigationHeight,
++          tabExtent: _kIndicatorWidth,
++          inset: _kIndicatorPaddingInt,
++        ),
++        shadows: const [
++          BoxShadow(
++            color: Color(0x29000000),
++            blurRadius: 24,
++            offset: Offset(0, 8),
++          ),
 +        ],
-+      ),
-+    );
++        tabBuilder: (context, index, active) => _buildLiquidTab(
++          context,
++          glassDestinations[index],
++          active,
++          effectiveLabelBehavior,
++        ),
++      );
++    } else {
++      final navigationItems = Padding(
++        padding: _kIndicatorPadding,
++        child: Row(
++          crossAxisAlignment: .stretch,
++          children: <Widget>[
++            for (int i = 0; i < destinations.length; i++)
++              Expanded(
++                child: _SelectableAnimatedBuilder(
++                  duration: animationDuration,
++                  isSelected: i == selectedIndex,
++                  builder: (context, animation) {
++                    return _NavigationDestinationInfo(
++                      index: i,
++                      selectedIndex: selectedIndex,
++                      totalNumberOfDestinations: destinations.length,
++                      selectedAnimation: animation,
++                      labelBehavior: effectiveLabelBehavior,
++                      indicatorColor: indicatorColor,
++                      indicatorShape: indicatorShape,
++                      overlayColor: overlayColor,
++                      onTap: _handleTap(i),
++                      labelTextStyle: labelTextStyle,
++                      labelPadding: labelPadding,
++                      child: destinations[i],
++                    );
++                  },
++                ),
++              ),
++          ],
++        ),
++      );
++      bar = DecoratedBox(
++        decoration: ShapeDecoration(
++          color: ElevationOverlay.applySurfaceTint(
++            backgroundColor ??
++                navigationBarTheme.backgroundColor ??
++                defaults.backgroundColor!,
++            surfaceTintColor ??
++                navigationBarTheme.surfaceTintColor ??
++                defaults.surfaceTintColor,
++            elevation ?? navigationBarTheme.elevation ?? defaults.elevation!,
++          ),
++          shape: RoundedSuperellipseBorder(
++            side: defaults.borderSide,
++            borderRadius: _kBorderRadius,
++          ),
++        ),
++        child: navigationItems,
++      );
++    }
 +
      return ViewSafeArea.horizontal(
        bottom: true,
@@ -280,42 +414,12 @@ index aa4f84e..7fd6c61 100644
 -                        );
 -                      },
 -                    ),
-+        child: liquidGlassEnabled
-+            ? PiliGlass(
-+                borderRadius: _kBorderRadius,
-+                shadows: const [
-+                  BoxShadow(
-+                    color: Color(0x29000000),
-+                    blurRadius: 24,
-+                    offset: Offset(0, 8),
-                   ),
+-                  ),
 -              ],
 -            ),
 -          ),
 -        ),
-+                ],
-+                child: navigationItems,
-+              )
-+            : DecoratedBox(
-+                decoration: ShapeDecoration(
-+                  color: ElevationOverlay.applySurfaceTint(
-+                    backgroundColor ??
-+                        navigationBarTheme.backgroundColor ??
-+                        defaults.backgroundColor!,
-+                    surfaceTintColor ??
-+                        navigationBarTheme.surfaceTintColor ??
-+                        defaults.surfaceTintColor,
-+                    elevation ??
-+                        navigationBarTheme.elevation ??
-+                        defaults.elevation!,
-+                  ),
-+                  shape: RoundedSuperellipseBorder(
-+                    side: defaults.borderSide,
-+                    borderRadius: _kBorderRadius,
-+                  ),
-+                ),
-+                child: navigationItems,
-+              ),
++        child: bar,
        ),
      );
    }
@@ -464,13 +568,52 @@ index 0000000..5a61644
 +}
 diff --git a/lib/common/widgets/liquid_glass/glass_bottom_sheet.dart b/lib/common/widgets/liquid_glass/glass_bottom_sheet.dart
 new file mode 100644
-index 0000000..9007182
+index 0000000..175076a
 --- /dev/null
 +++ b/lib/common/widgets/liquid_glass/glass_bottom_sheet.dart
-@@ -0,0 +1,99 @@
+@@ -0,0 +1,138 @@
 +import 'package:material_ui/material_ui.dart';
 +
 +import 'package:PiliPlus/common/widgets/liquid_glass/glass_base.dart';
++
++/// The rounded card used by the video page's secondary bottom sheets.
++///
++/// The video page renders these sheets through its own route instead of the
++/// normal modal bottom-sheet helper, so they need the glass card explicitly.
++/// On non-glass platforms the original surface Material is kept.
++class GlassSheetSurface extends StatelessWidget {
++  const GlassSheetSurface({
++    super.key,
++    required this.child,
++    this.borderRadius = const BorderRadius.all(Radius.circular(12)),
++    this.clipBehavior = Clip.hardEdge,
++  });
++
++  final Widget child;
++  final BorderRadiusGeometry borderRadius;
++  final Clip clipBehavior;
++
++  @override
++  Widget build(BuildContext context) {
++    if (!liquidGlassEnabled) {
++      return Material(
++        clipBehavior: clipBehavior,
++        color: Theme.of(context).colorScheme.surface,
++        borderRadius: borderRadius,
++        child: child,
++      );
++    }
++    return PiliGlass(
++      borderRadius: borderRadius,
++      child: Material(
++        clipBehavior: clipBehavior,
++        type: MaterialType.transparency,
++        borderRadius: borderRadius,
++        child: child,
++      ),
++    );
++  }
++}
 +
 +const _glassSheetShadows = <BoxShadow>[
 +  BoxShadow(color: Color(0x2E000000), blurRadius: 28, offset: Offset(0, -6)),
@@ -2749,26 +2892,188 @@ index 85958f8..98c9a07 100644
                  tooltip: '功能菜单',
                  icon: Icon(
 diff --git a/lib/pages/home/view.dart b/lib/pages/home/view.dart
-index 70ffbc9..4583eb3 100644
+index 70ffbc9..d751d41 100644
 --- a/lib/pages/home/view.dart
 +++ b/lib/pages/home/view.dart
-@@ -1,6 +1,7 @@
+@@ -1,6 +1,8 @@
  import 'package:PiliPlus/common/style.dart';
  import 'package:PiliPlus/common/widgets/custom_height_widget.dart';
  import 'package:PiliPlus/common/widgets/image/network_img_layer.dart';
++import 'package:PiliPlus/common/widgets/floating_navigation_bar.dart';
 +import 'package:PiliPlus/common/widgets/liquid_glass/liquid_glass.dart';
  import 'package:PiliPlus/common/widgets/scroll_physics.dart' show tabBarView;
  import 'package:PiliPlus/pages/common/common_page.dart';
  import 'package:PiliPlus/pages/home/controller.dart';
-@@ -147,41 +148,59 @@ class _HomePageState extends CommonPageState<HomePage>
-     return Expanded(
-       child: SizedBox(
-         height: 44,
--        child: Material(
-+        child: PiliGlass(
-           borderRadius: borderRadius,
+@@ -22,6 +24,7 @@ class HomePage extends StatefulWidget {
+ class _HomePageState extends CommonPageState<HomePage>
+     with AutomaticKeepAliveClientMixin {
+   late ColorScheme _colorScheme;
++  static const _searchFabSize = 52.0;
+   final _homeController = Get.putOrFind(HomeController.new);
+   final _mainController = Get.find<MainController>();
+ 
+@@ -40,6 +43,7 @@ class _HomePageState extends CommonPageState<HomePage>
+   @override
+   Widget build(BuildContext context) {
+     super.build(context);
++    final isPortrait = MediaQuery.isPortraitOf(context);
+     Widget tabBar;
+     if (_homeController.tabs.length > 1) {
+       tabBar = Padding(
+@@ -74,10 +78,9 @@ class _HomePageState extends CommonPageState<HomePage>
+     } else {
+       tabBar = const SizedBox(height: 6);
+     }
+-    return Column(
++    final content = Column(
+       children: [
+-        if (!_mainController.useSideBar && MediaQuery.isPortraitOf(context))
+-          customAppBar(),
++        if (!_mainController.useSideBar && isPortrait) customAppBar(),
+         tabBar,
+         Expanded(
+           child: onBuild(
+@@ -89,17 +92,55 @@ class _HomePageState extends CommonPageState<HomePage>
+         ),
+       ],
+     );
++    if (!_mainController.useSideBar && isPortrait) {
++      return Stack(
++        fit: StackFit.expand,
++        children: [content, _buildSearchFab(context)],
++      );
++    }
++    return content;
++  }
++
++  Widget _buildUserCenter() {
++    const radius = BorderRadius.all(Radius.circular(24));
++    return PiliGlass(
++      borderRadius: radius,
++      shadows: const [
++        BoxShadow(
++          color: Color(0x1F000000),
++          blurRadius: 18,
++          offset: Offset(0, 5),
++        ),
++      ],
++      child: Material(
++        type: MaterialType.transparency,
++        borderRadius: radius,
++        clipBehavior: Clip.antiAlias,
++        child: Padding(
++          padding: const EdgeInsets.symmetric(horizontal: 6),
++          child: Row(
++            mainAxisSize: MainAxisSize.min,
++            children: [
++              msgBadge(_mainController),
++              const SizedBox(width: 2),
++              userAvatar(
++                colorScheme: _colorScheme,
++                mainController: _mainController,
++                glass: true,
++              ),
++            ],
++          ),
++        ),
++      ),
++    );
+   }
+ 
+   Widget customAppBar() {
+     const padding = EdgeInsets.fromLTRB(14, 6, 14, 0);
+     final child = Row(
+       children: [
+-        searchBar(),
+-        const SizedBox(width: 4),
+-        msgBadge(_mainController),
+-        const SizedBox(width: 8),
+-        userAvatar(colorScheme: _colorScheme, mainController: _mainController),
++        const Spacer(),
++        _buildUserCenter(),
+       ],
+     );
+     if (_homeController.hideTopBar) {
+@@ -142,46 +183,86 @@ class _HomePageState extends CommonPageState<HomePage>
+     );
+   }
+ 
+-  Widget searchBar() {
+-    const borderRadius = BorderRadius.all(Radius.circular(25));
+-    return Expanded(
+-      child: SizedBox(
+-        height: 44,
++  void _openSearch() {
++    Get.toNamed(
++      '/search',
++      parameters: _homeController.enableSearchWord
++          ? {'hintText': _homeController.defaultSearch.value}
++          : null,
++    );
++  }
++
++  Positioned _buildSearchFab(BuildContext context) {
++    const buttonSize = _searchFabSize;
++    const sideRight = 8.0;
++    const sideGap = 6.0;
++    final navCount = _mainController.navigationBars.length;
++    final hasBottomNav = _mainController.useBottomNav && navCount > 1;
++    final isFloating = hasBottomNav && _mainController.floatingNavBar;
++    final screenWidth = MediaQuery.sizeOf(context).width;
++    final sideRoom = isFloating
++        ? (screenWidth - FloatingNavigationBar.widthFor(navCount)) / 2
++        : 0.0;
++    final besideNav =
++        isFloating && sideRoom >= buttonSize + sideRight + sideGap;
++    final safeBottom = MediaQuery.viewPaddingOf(context).bottom;
++    final double bottom;
++    final double right;
++    if (besideNav) {
++      bottom =
++          safeBottom +
++          FloatingNavigationBar.defaultBottomPadding +
++          (FloatingNavigationBar.barHeight - buttonSize) / 2;
++      right = sideRight;
++    } else if (isFloating) {
++      bottom =
++          safeBottom +
++          FloatingNavigationBar.defaultBottomPadding +
++          FloatingNavigationBar.barHeight +
++          12;
++      right = 16;
++    } else if (hasBottomNav) {
++      bottom = safeBottom + 96;
++      right = 16;
++    } else {
++      bottom = safeBottom + 16;
++      right = 16;
++    }
++
++    return Positioned(
++      right: right,
++      bottom: bottom,
++      child: PiliGlass(
++        borderRadius: BorderRadius.circular(buttonSize / 2),
++        shadows: const [
++          BoxShadow(
++            color: Color(0x29000000),
++            blurRadius: 20,
++            offset: Offset(0, 7),
++          ),
++        ],
+         child: Material(
+-          borderRadius: borderRadius,
 -          color: _colorScheme.onSecondaryContainer.withValues(alpha: 0.05),
--          child: InkWell(
++          type: liquidGlassEnabled
++              ? MaterialType.transparency
++              : MaterialType.canvas,
++          color: liquidGlassEnabled
++              ? Colors.transparent
++              : _colorScheme.surfaceContainerHigh,
++          shape: const CircleBorder(),
++          elevation: liquidGlassEnabled ? 0 : 2,
++          clipBehavior: Clip.antiAlias,
+           child: InkWell(
 -            borderRadius: borderRadius,
 -            splashColor: _colorScheme.primaryContainer.withValues(
 -              alpha: 0.3,
@@ -2778,12 +3083,7 @@ index 70ffbc9..4583eb3 100644
 -              parameters: _homeController.enableSearchWord
 -                  ? {'hintText': _homeController.defaultSearch.value}
 -                  : null,
-+          shadows: const [
-+            BoxShadow(
-+              color: Color(0x1F000000),
-+              blurRadius: 18,
-+              offset: Offset(0, 5),
-             ),
+-            ),
 -            child: Row(
 -              children: [
 -                const SizedBox(width: 14),
@@ -2800,57 +3100,44 @@ index 70ffbc9..4583eb3 100644
 -                      maxLines: 1,
 -                      overflow: TextOverflow.ellipsis,
 -                      style: TextStyle(color: _colorScheme.outline),
-+          ],
-+          child: Material(
-+            borderRadius: borderRadius,
-+            type: liquidGlassEnabled
-+                ? MaterialType.transparency
-+                : MaterialType.canvas,
-+            surfaceTintColor: liquidGlassEnabled
-+                ? Colors.transparent
-+                : null,
-+            color: liquidGlassEnabled
-+                ? Colors.transparent
-+                : _colorScheme.onSecondaryContainer.withValues(alpha: 0.05),
-+            child: InkWell(
-+              borderRadius: borderRadius,
-+              splashColor: _colorScheme.primaryContainer.withValues(
-+                alpha: 0.3,
-+              ),
-+              onTap: () => Get.toNamed(
-+                '/search',
-+                parameters: _homeController.enableSearchWord
-+                    ? {'hintText': _homeController.defaultSearch.value}
-+                    : null,
-+              ),
-+              child: Row(
-+                children: [
-+                  const SizedBox(width: 14),
-+                  Icon(
-+                    Icons.search_outlined,
-+                    color: _colorScheme.onSecondaryContainer,
-+                    semanticLabel: '搜索',
-+                  ),
-+                  const SizedBox(width: 10),
-+                  Expanded(
-+                    child: Obx(
-+                      () => Text(
-+                        _homeController.defaultSearch.value,
-+                        maxLines: 1,
-+                        overflow: TextOverflow.ellipsis,
-+                        style: TextStyle(color: _colorScheme.outline),
-+                      ),
-                     ),
-                   ),
+-                    ),
+-                  ),
 -                ),
 -                const SizedBox(width: 5),
 -              ],
-+                  const SizedBox(width: 5),
-+                ],
++            customBorder: const CircleBorder(),
++            onTap: _openSearch,
++            child: SizedBox(
++              width: buttonSize,
++              height: buttonSize,
++              child: Icon(
++                Icons.search_outlined,
++                size: 26,
++                color: _colorScheme.onSurface,
++                semanticLabel: '搜索',
 +              ),
              ),
            ),
          ),
+@@ -193,6 +274,7 @@ class _HomePageState extends CommonPageState<HomePage>
+ Widget userAvatar({
+   required ColorScheme colorScheme,
+   required MainController mainController,
++  bool glass = false,
+ }) {
+   return Semantics(
+     label: "我的",
+@@ -252,7 +334,9 @@ Widget userAvatar({
+             tooltip: '点击登录',
+             style: IconButton.styleFrom(
+               padding: .zero,
+-              backgroundColor: colorScheme.onInverseSurface,
++              backgroundColor: glass
++                  ? Colors.transparent
++                  : colorScheme.onInverseSurface,
+             ),
+             onPressed: mainController.toMinePage,
+             icon: Icon(
 diff --git a/lib/pages/later/controller.dart b/lib/pages/later/controller.dart
 index 8b7befd..20e60d6 100644
 --- a/lib/pages/later/controller.dart
@@ -4524,7 +4811,7 @@ index 0a093a8..9794662 100644
        size: 22,
        Icons.more_vert,
 diff --git a/lib/pages/video/widgets/header_control.dart b/lib/pages/video/widgets/header_control.dart
-index 8f66ad1..8dd2110 100644
+index 8f66ad1..b80f877 100644
 --- a/lib/pages/video/widgets/header_control.dart
 +++ b/lib/pages/video/widgets/header_control.dart
 @@ -63,6 +63,7 @@ import 'package:get/get.dart';
@@ -4535,7 +4822,18 @@ index 8f66ad1..8dd2110 100644
  
  class HeaderControl extends StatefulWidget {
    const HeaderControl({
-@@ -669,7 +670,7 @@ class HeaderControlState extends State<HeaderControl>
+@@ -257,9 +258,8 @@ class HeaderControlState extends State<HeaderControl>
+ 
+         return Padding(
+           padding: const EdgeInsets.all(12),
+-          child: Material(
++          child: GlassSheetSurface(
+             clipBehavior: Clip.hardEdge,
+-            color: theme.colorScheme.surface,
+             borderRadius: const BorderRadius.all(Radius.circular(12)),
+             child: ListView(
+               padding: const EdgeInsets.symmetric(vertical: 14),
+@@ -669,7 +669,7 @@ class HeaderControlState extends State<HeaderControl>
        builder: (context) {
          final state = player.state;
          final colorScheme = ColorScheme.of(context);
@@ -4544,7 +4842,40 @@ index 8f66ad1..8dd2110 100644
            title: const Text('播放信息'),
            contentPadding: const EdgeInsets.only(top: 16),
            content: Material(
-@@ -1018,7 +1019,7 @@ class HeaderControlState extends State<HeaderControl>
+@@ -775,9 +775,8 @@ class HeaderControlState extends State<HeaderControl>
+         final theme = Theme.of(context);
+         return Padding(
+           padding: const EdgeInsets.all(12),
+-          child: Material(
++          child: GlassSheetSurface(
+             clipBehavior: Clip.hardEdge,
+-            color: theme.colorScheme.surface,
+             borderRadius: const BorderRadius.all(Radius.circular(12)),
+             child: CustomScrollView(
+               slivers: [
+@@ -869,9 +868,8 @@ class HeaderControlState extends State<HeaderControl>
+         final theme = Theme.of(context);
+         return Padding(
+           padding: const EdgeInsets.all(12),
+-          child: Material(
++          child: GlassSheetSurface(
+             clipBehavior: Clip.hardEdge,
+-            color: theme.colorScheme.surface,
+             borderRadius: const BorderRadius.all(Radius.circular(12)),
+             child: CustomScrollView(
+               slivers: [
+@@ -960,9 +958,8 @@ class HeaderControlState extends State<HeaderControl>
+         final colorScheme = ColorScheme.of(context);
+         return Padding(
+           padding: const EdgeInsets.all(12),
+-          child: Material(
++          child: GlassSheetSurface(
+             clipBehavior: Clip.hardEdge,
+-            color: colorScheme.surface,
+             borderRadius: const BorderRadius.all(Radius.circular(12)),
+             child: Column(
+               children: [
+@@ -1018,7 +1015,7 @@ class HeaderControlState extends State<HeaderControl>
          SubtitleFormat format = .vtt;
          final subtitles = videoDetailCtr.subtitles;
          final secondary = ColorScheme.of(context).secondary;
@@ -4553,7 +4884,7 @@ index 8f66ad1..8dd2110 100644
            clipBehavior: .hardEdge,
            contentPadding: const .only(bottom: 12),
            titlePadding: const .fromLTRB(20, 20, 20, 12),
-@@ -1027,7 +1028,7 @@ class HeaderControlState extends State<HeaderControl>
+@@ -1027,7 +1024,7 @@ class HeaderControlState extends State<HeaderControl>
                const Expanded(child: Text('保存字幕')),
                const Text('格式: ', style: TextStyle(fontSize: 14)),
                Builder(
@@ -4562,6 +4893,137 @@ index 8f66ad1..8dd2110 100644
                    tooltip: '',
                    initialValue: format,
                    onSelected: (value) {
+@@ -1200,9 +1197,8 @@ class HeaderControlState extends State<HeaderControl>
+ 
+         return Padding(
+           padding: const EdgeInsets.all(12),
+-          child: Material(
++          child: GlassSheetSurface(
+             clipBehavior: Clip.hardEdge,
+-            color: theme.colorScheme.surface,
+             borderRadius: const BorderRadius.all(Radius.circular(12)),
+             child: Padding(
+               padding: const EdgeInsets.symmetric(horizontal: 14),
+@@ -1364,55 +1360,54 @@ class HeaderControlState extends State<HeaderControl>
+     if (ctr == null) return;
+     showBottomSheet_((context, setState) {
+       final theme = Theme.of(context);
+-      return Container(
+-        margin: const EdgeInsets.all(12),
+-        decoration: BoxDecoration(
+-          color: theme.colorScheme.surface,
++      return Padding(
++        padding: const EdgeInsets.all(12),
++        child: GlassSheetSurface(
+           borderRadius: const BorderRadius.all(Radius.circular(12)),
+-        ),
+-        child: Column(
+-          children: [
+-            Container(
+-              height: 45,
+-              padding: const EdgeInsets.symmetric(horizontal: 14),
+-              decoration: BoxDecoration(
+-                border: Border(
+-                  bottom: BorderSide(
+-                    color: theme.colorScheme.outline.withValues(alpha: 0.1),
+-                  ),
+-                ),
+-              ),
+-              child: Row(
+-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+-                children: [
+-                  const Text('弹幕列表'),
+-                  iconButton(
+-                    onPressed: () => setState(() {}),
+-                    icon: const Icon(Icons.refresh),
++          child: Column(
++            children: [
++              Container(
++                height: 45,
++                padding: const EdgeInsets.symmetric(horizontal: 14),
++                decoration: BoxDecoration(
++                  border: Border(
++                    bottom: BorderSide(
++                      color: theme.colorScheme.outline.withValues(alpha: 0.1),
++                    ),
+                   ),
+-                ],
+-              ),
+-            ),
+-            Expanded(
+-              child: Material(
+-                type: .transparency,
+-                clipBehavior: .hardEdge,
+-                borderRadius: const BorderRadius.vertical(
+-                  bottom: Radius.circular(12),
+                 ),
+-                child: CustomScrollView(
+-                  slivers: [
+-                    ?_buildDanmakuList(ctr.staticDanmaku.nonNulls.toList()),
+-                    ?_buildDanmakuList(
+-                      ctr.scrollDanmaku.expand((e) => e).toList(),
++                child: Row(
++                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
++                  children: [
++                    const Text('弹幕列表'),
++                    iconButton(
++                      onPressed: () => setState(() {}),
++                      icon: const Icon(Icons.refresh),
+                     ),
+-                    ?_buildDanmakuList(ctr.specialDanmaku.toList()),
+-                    const SliverToBoxAdapter(child: SizedBox(height: 12)),
+                   ],
+                 ),
+               ),
+-            ),
+-          ],
++              Expanded(
++                child: Material(
++                  type: .transparency,
++                  clipBehavior: .hardEdge,
++                  borderRadius: const BorderRadius.vertical(
++                    bottom: Radius.circular(12),
++                  ),
++                  child: CustomScrollView(
++                    slivers: [
++                      ?_buildDanmakuList(ctr.staticDanmaku.nonNulls.toList()),
++                      ?_buildDanmakuList(
++                        ctr.scrollDanmaku.expand((e) => e).toList(),
++                      ),
++                      ?_buildDanmakuList(ctr.specialDanmaku.toList()),
++                      const SliverToBoxAdapter(child: SizedBox(height: 12)),
++                    ],
++                  ),
++                ),
++              ),
++            ],
++          ),
+         ),
+       );
+     });
+diff --git a/lib/pages/video/widgets/header_mixin.dart b/lib/pages/video/widgets/header_mixin.dart
+index c375b54..fbec31c 100644
+--- a/lib/pages/video/widgets/header_mixin.dart
++++ b/lib/pages/video/widgets/header_mixin.dart
+@@ -6,6 +6,7 @@ import 'package:PiliPlus/utils/extension/num_ext.dart';
+ import 'package:PiliPlus/utils/page_utils.dart';
+ import 'package:PiliPlus/utils/theme_utils.dart';
+ import 'package:get/get.dart';
++import 'package:PiliPlus/common/widgets/liquid_glass/liquid_glass.dart';
+ import 'package:material_ui/material_ui.dart';
+ 
+ mixin HeaderMixin<T extends StatefulWidget> on State<T> {
+@@ -162,9 +163,8 @@ mixin HeaderMixin<T extends StatefulWidget> on State<T> {
+ 
+         return Padding(
+           padding: const EdgeInsets.all(12),
+-          child: Material(
++          child: GlassSheetSurface(
+             clipBehavior: Clip.hardEdge,
+-            color: theme.colorScheme.surface,
+             borderRadius: const BorderRadius.all(Radius.circular(12)),
+             child: Padding(
+               padding: const EdgeInsets.symmetric(horizontal: 14),
 diff --git a/lib/pages/webview/view.dart b/lib/pages/webview/view.dart
 index 6a7f420..24501a4 100644
 --- a/lib/pages/webview/view.dart
