@@ -183,6 +183,142 @@ index 485b362..74760fc 100644
          clipBehavior: Clip.hardEdge,
          contentPadding: const EdgeInsets.symmetric(vertical: 16),
          titleTextStyle: theme.textTheme.bodyMedium,
+diff --git a/lib/common/widgets/floating_navigation_bar.dart b/lib/common/widgets/floating_navigation_bar.dart
+index aa4f84e..7fd6c61 100644
+--- a/lib/common/widgets/floating_navigation_bar.dart
++++ b/lib/common/widgets/floating_navigation_bar.dart
+@@ -2,6 +2,7 @@
+ // Use of this source code is governed by a BSD-style license that can be
+ // found in the LICENSE file.
+ 
++import 'package:PiliPlus/common/widgets/liquid_glass/liquid_glass.dart';
+ import 'package:PiliPlus/common/widgets/view_safe_area.dart';
+ import 'package:PiliPlus/utils/extension/theme_ext.dart';
+ import 'package:material_ui/material_ui.dart';
+@@ -73,60 +74,76 @@ class FloatingNavigationBar extends StatelessWidget {
+         navigationBarTheme.labelBehavior ??
+         defaults.labelBehavior!;
+ 
++    final navigationItems = Padding(
++      padding: _kIndicatorPadding,
++      child: Row(
++        crossAxisAlignment: .stretch,
++        children: <Widget>[
++          for (int i = 0; i < destinations.length; i++)
++            Expanded(
++              child: _SelectableAnimatedBuilder(
++                duration: animationDuration,
++                isSelected: i == selectedIndex,
++                builder: (context, animation) {
++                  return _NavigationDestinationInfo(
++                    index: i,
++                    selectedIndex: selectedIndex,
++                    totalNumberOfDestinations: destinations.length,
++                    selectedAnimation: animation,
++                    labelBehavior: effectiveLabelBehavior,
++                    indicatorColor: indicatorColor,
++                    indicatorShape: indicatorShape,
++                    overlayColor: overlayColor,
++                    onTap: _handleTap(i),
++                    labelTextStyle: labelTextStyle,
++                    labelPadding: labelPadding,
++                    child: destinations[i],
++                  );
++                },
++              ),
++            ),
++        ],
++      ),
++    );
++
+     return ViewSafeArea.horizontal(
+       bottom: true,
+       minBottom: bottomPadding,
+       child: SizedBox(
+         height: _kNavigationHeight,
+         width: destinations.length * _kIndicatorWidth,
+-        child: DecoratedBox(
+-          decoration: ShapeDecoration(
+-            color: ElevationOverlay.applySurfaceTint(
+-              backgroundColor ??
+-                  navigationBarTheme.backgroundColor ??
+-                  defaults.backgroundColor!,
+-              surfaceTintColor ??
+-                  navigationBarTheme.surfaceTintColor ??
+-                  defaults.surfaceTintColor,
+-              elevation ?? navigationBarTheme.elevation ?? defaults.elevation!,
+-            ),
+-            shape: RoundedSuperellipseBorder(
+-              side: defaults.borderSide,
+-              borderRadius: _kBorderRadius,
+-            ),
+-          ),
+-          child: Padding(
+-            padding: _kIndicatorPadding,
+-            child: Row(
+-              crossAxisAlignment: .stretch,
+-              children: <Widget>[
+-                for (int i = 0; i < destinations.length; i++)
+-                  Expanded(
+-                    child: _SelectableAnimatedBuilder(
+-                      duration: animationDuration,
+-                      isSelected: i == selectedIndex,
+-                      builder: (context, animation) {
+-                        return _NavigationDestinationInfo(
+-                          index: i,
+-                          selectedIndex: selectedIndex,
+-                          totalNumberOfDestinations: destinations.length,
+-                          selectedAnimation: animation,
+-                          labelBehavior: effectiveLabelBehavior,
+-                          indicatorColor: indicatorColor,
+-                          indicatorShape: indicatorShape,
+-                          overlayColor: overlayColor,
+-                          onTap: _handleTap(i),
+-                          labelTextStyle: labelTextStyle,
+-                          labelPadding: labelPadding,
+-                          child: destinations[i],
+-                        );
+-                      },
+-                    ),
++        child: liquidGlassEnabled
++            ? PiliGlass(
++                borderRadius: _kBorderRadius,
++                shadows: const [
++                  BoxShadow(
++                    color: Color(0x29000000),
++                    blurRadius: 24,
++                    offset: Offset(0, 8),
+                   ),
+-              ],
+-            ),
+-          ),
+-        ),
++                ],
++                child: navigationItems,
++              )
++            : DecoratedBox(
++                decoration: ShapeDecoration(
++                  color: ElevationOverlay.applySurfaceTint(
++                    backgroundColor ??
++                        navigationBarTheme.backgroundColor ??
++                        defaults.backgroundColor!,
++                    surfaceTintColor ??
++                        navigationBarTheme.surfaceTintColor ??
++                        defaults.surfaceTintColor,
++                    elevation ??
++                        navigationBarTheme.elevation ??
++                        defaults.elevation!,
++                  ),
++                  shape: RoundedSuperellipseBorder(
++                    side: defaults.borderSide,
++                    borderRadius: _kBorderRadius,
++                  ),
++                ),
++                child: navigationItems,
++              ),
+       ),
+     );
+   }
 diff --git a/lib/common/widgets/image_grid/image_grid_view.dart b/lib/common/widgets/image_grid/image_grid_view.dart
 index 5026f0e..a6ede04 100644
 --- a/lib/common/widgets/image_grid/image_grid_view.dart
@@ -236,10 +372,10 @@ index 2f760da..19395f7 100644
        items: [
 diff --git a/lib/common/widgets/liquid_glass/glass_base.dart b/lib/common/widgets/liquid_glass/glass_base.dart
 new file mode 100644
-index 0000000..11bc79a
+index 0000000..5a61644
 --- /dev/null
 +++ b/lib/common/widgets/liquid_glass/glass_base.dart
-@@ -0,0 +1,75 @@
+@@ -0,0 +1,86 @@
 +import 'package:flutter/foundation.dart';
 +import 'package:liquid_glass_shader/liquid_glass_shader.dart';
 +import 'package:material_ui/material_ui.dart';
@@ -297,21 +433,32 @@ index 0000000..11bc79a
 +      return child;
 +    }
 +    final textStyle = DefaultTextStyle.of(context);
-+    return GlassSurface(
-+      borderRadius: borderRadius,
-+      padding: padding,
-+      style: style,
-+      shadows: shadows,
-+      child: DefaultTextStyle(
-+        style: textStyle.style,
-+        textAlign: textStyle.textAlign,
-+        softWrap: textStyle.softWrap,
-+        overflow: textStyle.overflow,
-+        maxLines: textStyle.maxLines,
-+        textHeightBehavior: textStyle.textHeightBehavior,
-+        textWidthBasis: textStyle.textWidthBasis,
-+        child: child,
-+      ),
++    return LayoutBuilder(
++      builder: (context, constraints) {
++        final minConstraints = BoxConstraints(
++          minWidth: constraints.minWidth.isFinite ? constraints.minWidth : 0,
++          minHeight: constraints.minHeight.isFinite ? constraints.minHeight : 0,
++        );
++        return GlassSurface(
++          borderRadius: borderRadius,
++          padding: padding,
++          style: style,
++          shadows: shadows,
++          child: ConstrainedBox(
++            constraints: minConstraints,
++            child: DefaultTextStyle(
++              style: textStyle.style,
++              textAlign: textStyle.textAlign,
++              softWrap: textStyle.softWrap,
++              overflow: textStyle.overflow,
++              maxLines: textStyle.maxLines,
++              textHeightBehavior: textStyle.textHeightBehavior,
++              textWidthBasis: textStyle.textWidthBasis,
++              child: child,
++            ),
++          ),
++        );
++      },
 +    );
 +  }
 +}
@@ -947,11 +1094,12 @@ index 0000000..0337273
 +}
 diff --git a/lib/common/widgets/liquid_glass/glass_menu.dart b/lib/common/widgets/liquid_glass/glass_menu.dart
 new file mode 100644
-index 0000000..fe5f76c
+index 0000000..76eb207
 --- /dev/null
 +++ b/lib/common/widgets/liquid_glass/glass_menu.dart
-@@ -0,0 +1,475 @@
+@@ -0,0 +1,674 @@
 +import 'package:flutter/foundation.dart';
++import 'package:flutter/services.dart';
 +import 'package:material_ui/material_ui.dart';
 +
 +import 'package:PiliPlus/common/widgets/liquid_glass/glass_base.dart';
@@ -1007,7 +1155,6 @@ index 0000000..fe5f76c
 +    );
 +  }
 +
-+  final theme = Theme.of(context);
 +  final popupMenuTheme = PopupMenuTheme.of(context);
 +  final effectivePadding =
 +      menuPadding ??
@@ -1021,7 +1168,7 @@ index 0000000..fe5f76c
 +  );
 +  final barrierLabel = MaterialLocalizations.of(context).menuDismissLabel;
 +  final duration =
-+      popUpAnimationStyle?.duration ?? const Duration(milliseconds: 180);
++      popUpAnimationStyle?.duration ?? const Duration(milliseconds: 240);
 +
 +  return showGeneralDialog<T>(
 +    context: context,
@@ -1040,36 +1187,14 @@ index 0000000..fe5f76c
 +    },
 +    pageBuilder: (context, animation, secondaryAnimation) {
 +      final mediaQuery = MediaQuery.of(context);
-+      final children = <Widget>[];
-+      for (final item in items) {
-+        if (initialValue != null && item.represents(initialValue)) {
-+          children.add(ColoredBox(color: theme.highlightColor, child: item));
-+        } else {
-+          children.add(item);
-+        }
-+      }
-+
 +      final menu = ConstrainedBox(
 +        constraints: effectiveConstraints,
-+        child: IntrinsicWidth(
-+          stepWidth: 56,
-+          child: PiliGlass(
-+            borderRadius: radius,
-+            shadows: _glassMenuShadows,
-+            child: Material(
-+              type: MaterialType.transparency,
-+              child: Padding(
-+                padding: effectivePadding,
-+                child: SingleChildScrollView(
-+                  child: Column(
-+                    mainAxisSize: MainAxisSize.min,
-+                    crossAxisAlignment: CrossAxisAlignment.stretch,
-+                    children: children,
-+                  ),
-+                ),
-+              ),
-+            ),
-+          ),
++        child: _GlassMenuContent<T>(
++          items: items,
++          initialValue: initialValue,
++          padding: effectivePadding,
++          borderRadius: radius,
++          shadows: _glassMenuShadows,
 +        ),
 +      );
 +
@@ -1086,6 +1211,10 @@ index 0000000..fe5f76c
 +            if (effectivePosition == null) {
 +              return const SizedBox.shrink();
 +            }
++            final scaleAlignment =
++                effectivePosition.left > effectivePosition.right
++                ? Alignment.topRight
++                : Alignment.topLeft;
 +            return CustomSingleChildLayout(
 +              delegate: _GlassMenuLayout(
 +                position: effectivePosition,
@@ -1095,13 +1224,230 @@ index 0000000..fe5f76c
 +                  mediaQuery,
 +                ).toSet(),
 +              ),
-+              child: menu,
++              child: _GlassMenuScale(
++                animation: animation,
++                alignment: scaleAlignment,
++                child: menu,
++              ),
 +            );
 +          },
 +        ),
 +      );
 +    },
 +  );
++}
++
++class _GlassMenuScale extends StatefulWidget {
++  const _GlassMenuScale({
++    required this.animation,
++    required this.alignment,
++    required this.child,
++  });
++
++  final Animation<double> animation;
++  final Alignment alignment;
++  final Widget child;
++
++  @override
++  State<_GlassMenuScale> createState() => _GlassMenuScaleState();
++}
++
++class _GlassMenuScaleState extends State<_GlassMenuScale> {
++  late final CurvedAnimation _scale = CurvedAnimation(
++    parent: widget.animation,
++    curve: Curves.easeOutBack,
++    reverseCurve: Curves.easeInCubic,
++  );
++
++  @override
++  void dispose() {
++    _scale.dispose();
++    super.dispose();
++  }
++
++  @override
++  Widget build(BuildContext context) {
++    return ScaleTransition(
++      scale: Tween<double>(begin: 0.86, end: 1).animate(_scale),
++      alignment: widget.alignment,
++      child: widget.child,
++    );
++  }
++}
++
++class _GlassMenuContent<T> extends StatefulWidget {
++  const _GlassMenuContent({
++    required this.items,
++    required this.initialValue,
++    required this.padding,
++    required this.borderRadius,
++    required this.shadows,
++  });
++
++  final List<PopupMenuEntry<T>> items;
++  final T? initialValue;
++  final EdgeInsetsGeometry padding;
++  final BorderRadiusGeometry borderRadius;
++  final List<BoxShadow> shadows;
++
++  @override
++  State<_GlassMenuContent<T>> createState() => _GlassMenuContentState<T>();
++}
++
++class _GlassMenuContentState<T> extends State<_GlassMenuContent<T>> {
++  late List<GlobalKey> _itemKeys;
++  int _hoveredIndex = -1;
++  int? _activePointer;
++  bool _pointerDownOnSelectable = false;
++
++  @override
++  void initState() {
++    super.initState();
++    _itemKeys = List.generate(widget.items.length, (_) => GlobalKey());
++    _hoveredIndex = widget.initialValue == null
++        ? -1
++        : widget.items.indexWhere(
++            (item) => item.represents(widget.initialValue),
++          );
++  }
++
++  @override
++  void didUpdateWidget(covariant _GlassMenuContent<T> oldWidget) {
++    super.didUpdateWidget(oldWidget);
++    if (oldWidget.items.length != widget.items.length) {
++      _itemKeys = List.generate(widget.items.length, (_) => GlobalKey());
++    }
++  }
++
++  int _selectableIndexAt(Offset globalPosition) {
++    for (var i = 0; i < _itemKeys.length; i++) {
++      final itemContext = _itemKeys[i].currentContext;
++      if (itemContext == null) {
++        continue;
++      }
++      final box = itemContext.findRenderObject();
++      if (box is! RenderBox || !box.hasSize) {
++        continue;
++      }
++      final local = box.globalToLocal(globalPosition);
++      if (local.dx < 0 ||
++          local.dy < 0 ||
++          local.dx > box.size.width ||
++          local.dy > box.size.height) {
++        continue;
++      }
++      final item = widget.items[i];
++      if (item is! PopupMenuItem) {
++        return -1;
++      }
++      return (item as PopupMenuItem).enabled ? i : -1;
++    }
++    return -1;
++  }
++
++  void _setHover(int index, {bool haptic = true}) {
++    if (index == _hoveredIndex) {
++      return;
++    }
++    setState(() => _hoveredIndex = index);
++    if (haptic && index >= 0) {
++      HapticFeedback.selectionClick();
++    }
++  }
++
++  void _onPointerDown(PointerDownEvent event) {
++    if (_activePointer != null) {
++      return;
++    }
++    _activePointer = event.pointer;
++    final index = _selectableIndexAt(event.position);
++    _pointerDownOnSelectable = index >= 0;
++    _setHover(index);
++  }
++
++  void _onPointerMove(PointerMoveEvent event) {
++    if (event.pointer != _activePointer) {
++      return;
++    }
++    _setHover(_selectableIndexAt(event.position));
++  }
++
++  void _onPointerUp(PointerUpEvent event) {
++    if (event.pointer != _activePointer) {
++      return;
++    }
++    _activePointer = null;
++    final index = _selectableIndexAt(event.position);
++    _setHover(index);
++    if (index >= 0) {
++      _select(index);
++    } else if (_pointerDownOnSelectable) {
++      Navigator.of(context).pop();
++    }
++    _pointerDownOnSelectable = false;
++  }
++
++  void _onPointerCancel(PointerCancelEvent event) {
++    if (event.pointer == _activePointer) {
++      _activePointer = null;
++      _pointerDownOnSelectable = false;
++    }
++  }
++
++  void _select(int index) {
++    final item = widget.items[index];
++    if (item is! PopupMenuItem) {
++      return;
++    }
++    final menuItem = item as PopupMenuItem;
++    if (!menuItem.enabled) {
++      return;
++    }
++    final onTap = menuItem.onTap;
++    Navigator.of(context).pop(menuItem.value);
++    onTap?.call();
++  }
++
++  @override
++  Widget build(BuildContext context) {
++    final highlightColor = Theme.of(context).highlightColor;
++    return PiliGlass(
++      borderRadius: widget.borderRadius,
++      shadows: widget.shadows,
++      child: IntrinsicWidth(
++        stepWidth: 56,
++        child: Material(
++          type: MaterialType.transparency,
++          child: Listener(
++            behavior: HitTestBehavior.opaque,
++            onPointerDown: _onPointerDown,
++            onPointerMove: _onPointerMove,
++            onPointerUp: _onPointerUp,
++            onPointerCancel: _onPointerCancel,
++            child: SingleChildScrollView(
++              child: Padding(
++                padding: widget.padding,
++                child: Column(
++                  mainAxisSize: MainAxisSize.min,
++                  crossAxisAlignment: CrossAxisAlignment.stretch,
++                  children: [
++                    for (var i = 0; i < widget.items.length; i++)
++                      ColoredBox(
++                        key: _itemKeys[i],
++                        color: i == _hoveredIndex
++                            ? highlightColor
++                            : Colors.transparent,
++                        child: IgnorePointer(child: widget.items[i]),
++                      ),
++                  ],
++                ),
++              ),
++            ),
++          ),
++        ),
++      ),
++    );
++  }
 +}
 +
 +class GlassPopupMenuButton<T> extends StatefulWidget {
@@ -1494,7 +1840,7 @@ index b423a4e..880bc8a 100644
                            content: Text(
                              '确定拉黑:${videoItem.owner.name}(${videoItem.owner.mid})?'
 diff --git a/lib/main.dart b/lib/main.dart
-index 8ec2ade..cc35fc1 100644
+index 8ec2ade..dfe208d 100644
 --- a/lib/main.dart
 +++ b/lib/main.dart
 @@ -4,6 +4,7 @@ import 'package:PiliPlus/build_config.dart';
@@ -1513,13 +1859,24 @@ index 8ec2ade..cc35fc1 100644
  import 'package:material_ui/material_ui.dart';
  import 'package:media_kit/media_kit.dart';
  import 'package:path/path.dart' as path;
-@@ -356,6 +358,12 @@ class MyApp extends StatelessWidget {
+@@ -296,6 +298,7 @@ class MyApp extends StatelessWidget {
+     final (light, dark) = getAllTheme();
+     return GetMaterialApp(
+       title: Constants.appName,
++      debugShowCheckedModeBanner: false,
+       theme: light,
+       darkTheme: dark,
+       themeMode: ThemeUtils.themeMode = Pref.themeMode,
+@@ -356,6 +359,15 @@ class MyApp extends StatelessWidget {
          child: child,
        );
      }
 +    if (liquidGlassEnabled) {
 +      child = GlassScope(
 +        theme: glassThemeOf(context),
++        // Keep the refraction effect instead of letting the adaptive guard
++        // fall back to a solid surface under load (especially in debug builds).
++        guard: const GlassGuard(enabled: false),
 +        child: child,
 +      );
 +    }
@@ -2392,7 +2749,7 @@ index 85958f8..98c9a07 100644
                  tooltip: '功能菜单',
                  icon: Icon(
 diff --git a/lib/pages/home/view.dart b/lib/pages/home/view.dart
-index 70ffbc9..e2e68e6 100644
+index 70ffbc9..4583eb3 100644
 --- a/lib/pages/home/view.dart
 +++ b/lib/pages/home/view.dart
 @@ -1,6 +1,7 @@
@@ -2403,7 +2760,7 @@ index 70ffbc9..e2e68e6 100644
  import 'package:PiliPlus/common/widgets/scroll_physics.dart' show tabBarView;
  import 'package:PiliPlus/pages/common/common_page.dart';
  import 'package:PiliPlus/pages/home/controller.dart';
-@@ -147,41 +148,53 @@ class _HomePageState extends CommonPageState<HomePage>
+@@ -147,41 +148,59 @@ class _HomePageState extends CommonPageState<HomePage>
      return Expanded(
        child: SizedBox(
          height: 44,
@@ -2446,6 +2803,12 @@ index 70ffbc9..e2e68e6 100644
 +          ],
 +          child: Material(
 +            borderRadius: borderRadius,
++            type: liquidGlassEnabled
++                ? MaterialType.transparency
++                : MaterialType.canvas,
++            surfaceTintColor: liquidGlassEnabled
++                ? Colors.transparent
++                : null,
 +            color: liquidGlassEnabled
 +                ? Colors.transparent
 +                : _colorScheme.onSecondaryContainer.withValues(alpha: 0.05),
@@ -3143,7 +3506,7 @@ index c56a28e..7f896d4 100644
          child: SizedBox.square(
            dimension: width,
 diff --git a/lib/pages/search/view.dart b/lib/pages/search/view.dart
-index fa1d9ce..fcbca0b 100644
+index fa1d9ce..84141d2 100644
 --- a/lib/pages/search/view.dart
 +++ b/lib/pages/search/view.dart
 @@ -2,6 +2,7 @@ import 'dart:convert';
@@ -3173,7 +3536,7 @@ index fa1d9ce..fcbca0b 100644
                if (_searchController.searchSuggestion) _buildSearchSuggest(),
                if (isPortrait) ...[
                  ?trending,
-@@ -84,12 +93,31 @@ class _SearchPageState extends State<SearchPage> {
+@@ -84,12 +93,36 @@ class _SearchPageState extends State<SearchPage> {
    }
  
    PreferredSizeWidget get _buildAppBar => AppBar(
@@ -3196,16 +3559,21 @@ index fa1d9ce..fcbca0b 100644
 +    elevation: liquidGlassEnabled ? 0 : null,
 +    scrolledUnderElevation: liquidGlassEnabled ? 0 : null,
 +    flexibleSpace: liquidGlassEnabled
-+        ? const PiliGlass(
-+            borderRadius: BorderRadius.vertical(bottom: Radius.circular(18)),
-+            shadows: [
++        ? PiliGlass(
++            borderRadius: const BorderRadius.vertical(
++              bottom: Radius.circular(18),
++            ),
++            shadows: const [
 +              BoxShadow(
 +                color: Color(0x1F000000),
 +                blurRadius: 18,
 +                offset: Offset(0, 6),
 +              ),
 +            ],
-+            child: SizedBox.expand(),
++            child: SizedBox(
++              width: double.infinity,
++              height: MediaQuery.paddingOf(context).top + kToolbarHeight,
++            ),
 +          )
 +        : null,
      actions: [
