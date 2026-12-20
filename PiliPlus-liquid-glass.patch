@@ -1,0 +1,4647 @@
+diff --git a/android/app/src/main/AndroidManifest.xml b/android/app/src/main/AndroidManifest.xml
+index 7b6e8fb..633c8a9 100644
+--- a/android/app/src/main/AndroidManifest.xml
++++ b/android/app/src/main/AndroidManifest.xml
+@@ -45,7 +45,7 @@
+         tools:replace="android:allowBackup">
+         <meta-data
+             android:name="io.flutter.embedding.android.EnableImpeller"
+-            android:value="false" />
++            android:value="true" />
+         <activity
+             android:name=".MainActivity"
+             android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode"
+diff --git a/lib/common/widgets/context_menu/dyn_menu_helper.dart b/lib/common/widgets/context_menu/dyn_menu_helper.dart
+index 5364224..5045651 100644
+--- a/lib/common/widgets/context_menu/dyn_menu_helper.dart
++++ b/lib/common/widgets/context_menu/dyn_menu_helper.dart
+@@ -51,7 +51,7 @@ void _showEmoteDialog(ModuleDynamicModel? moduleDynamic) {
+   if (emotes == null || emotes.isEmpty) return;
+   showDialog(
+     context: Get.context!,
+-    builder: (context) => Dialog(
++    builder: (context) => GlassDialog(
+       child: Padding(
+         padding: const .symmetric(horizontal: 20, vertical: 16),
+         child: SelectionArea(
+@@ -92,7 +92,7 @@ void _showEmoteDialog(ModuleDynamicModel? moduleDynamic) {
+ void _showTextDialog(String text) {
+   showDialog(
+     context: Get.context!,
+-    builder: (context) => Dialog(
++    builder: (context) => GlassDialog(
+       child: Padding(
+         padding: const .symmetric(horizontal: 20, vertical: 16),
+         child: SelectionArea(
+diff --git a/lib/common/widgets/context_menu/reply_menu_helper.dart b/lib/common/widgets/context_menu/reply_menu_helper.dart
+index fd0bcbc..b7ac7d9 100644
+--- a/lib/common/widgets/context_menu/reply_menu_helper.dart
++++ b/lib/common/widgets/context_menu/reply_menu_helper.dart
+@@ -8,7 +8,7 @@ void showReplyCopyDialog(
+   bool showEmote = false;
+   showDialog(
+     context: context,
+-    builder: (context) => Dialog(
++    builder: (context) => GlassDialog(
+       constraints: const BoxConstraints.tightFor(width: 380),
+       child: Padding(
+         padding: const .symmetric(horizontal: 20, vertical: 16),
+diff --git a/lib/common/widgets/dialog/dialog.dart b/lib/common/widgets/dialog/dialog.dart
+index fc15d73..74e28fd 100644
+--- a/lib/common/widgets/dialog/dialog.dart
++++ b/lib/common/widgets/dialog/dialog.dart
+@@ -1,5 +1,6 @@
+ import 'package:get/get.dart';
+ import 'package:material_ui/material_ui.dart';
++import 'package:PiliPlus/common/widgets/liquid_glass/liquid_glass.dart';
+ 
+ Future<bool> showConfirmDialog({
+   required BuildContext context,
+@@ -10,7 +11,7 @@ Future<bool> showConfirmDialog({
+ }) async {
+   return await showDialog<bool>(
+         context: context,
+-        builder: (context) => AlertDialog(
++        builder: (context) => GlassAlertDialog(
+           title: title,
+           content: content,
+           actions: [
+@@ -62,7 +63,7 @@ void showPgcFollowDialog({
+ }) {
+   showDialog(
+     context: context,
+-    builder: (context) => SimpleDialog(
++    builder: (context) => GlassSimpleDialog(
+       clipBehavior: Clip.hardEdge,
+       contentPadding: const EdgeInsets.symmetric(vertical: 12),
+       children: [
+diff --git a/lib/common/widgets/dialog/export_import.dart b/lib/common/widgets/dialog/export_import.dart
+index ce7a27f..2988049 100644
+--- a/lib/common/widgets/dialog/export_import.dart
++++ b/lib/common/widgets/dialog/export_import.dart
+@@ -23,6 +23,7 @@ import 'package:re_highlight/languages/json.dart';
+ import 'package:re_highlight/re_highlight.dart';
+ import 'package:re_highlight/styles/base16/github.dart';
+ import 'package:re_highlight/styles/github-dark.dart';
++import 'package:PiliPlus/common/widgets/liquid_glass/liquid_glass.dart';
+ 
+ void exportToClipBoard({
+   required ValueGetter<String> onExport,
+@@ -84,7 +85,7 @@ Future<void> importFromClipBoard<T>(
+             );
+             result.render(renderer);
+           }
+-          return AlertDialog(
++          return GlassAlertDialog(
+             title: Text('是否导入如下$title？'),
+             content: SingleChildScrollView(
+               child: Text.rich(renderer.span!),
+@@ -155,7 +156,7 @@ void importFromInput<T>(
+ 
+   showDialog(
+     context: context,
+-    builder: (context) => AlertDialog(
++    builder: (context) => GlassAlertDialog(
+       title: Text('输入$title'),
+       constraints: Style.dialogFixedConstraints,
+       content: TextFormField(
+@@ -284,7 +285,7 @@ Future<void> _importAllDataFromArchive(BuildContext context) async {
+ 
+   final res = await showDialog<bool>(
+     context: context,
+-    builder: (context) => AlertDialog(
++    builder: (context) => GlassAlertDialog(
+       title: const Text('导入所有数据？'),
+       content: const Text('将用压缩包内的设置、账号信息、历史评论、搜索记录、黑名单、自定义字体覆盖当前数据，此操作不可撤销。'),
+       actions: actions,
+@@ -300,7 +301,7 @@ Future<void> _importAllDataFromArchive(BuildContext context) async {
+         if (!context.mounted) return false;
+         return await showDialog<bool>(
+               context: context,
+-              builder: (context) => AlertDialog(
++              builder: (context) => GlassAlertDialog(
+                 title: const Text('注意'),
+                 content: Text(warning),
+                 actions: actions,
+@@ -323,7 +324,7 @@ Future<void> showDataImportExportDialog(BuildContext context) {
+     context: context,
+     builder: (context) {
+       const style = TextStyle(fontSize: 15);
+-      return SimpleDialog(
++      return GlassSimpleDialog(
+         clipBehavior: .hardEdge,
+         title: const Text('导入/导出所有数据'),
+         children: [
+@@ -357,7 +358,7 @@ Future<void> showImportExportDialog<T>(
+   context: context,
+   builder: (context) {
+     const style = TextStyle(fontSize: 15);
+-    return SimpleDialog(
++    return GlassSimpleDialog(
+       clipBehavior: .hardEdge,
+       title: Text('导入/导出$title'),
+       children: [
+diff --git a/lib/common/widgets/dialog/report.dart b/lib/common/widgets/dialog/report.dart
+index e06ca20..531a631 100644
+--- a/lib/common/widgets/dialog/report.dart
++++ b/lib/common/widgets/dialog/report.dart
+@@ -8,6 +8,7 @@ import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
+ import 'package:get/get.dart';
+ import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
+ import 'package:material_ui/material_ui.dart';
++import 'package:PiliPlus/common/widgets/liquid_glass/liquid_glass.dart';
+ 
+ typedef ReasonCheck = bool Function(int? reasonType);
+ 
+@@ -65,7 +66,7 @@ Future<void> autoWrapReportDialog(
+ 
+   return showDialog(
+     context: context,
+-    builder: (context) => AlertDialog(
++    builder: (context) => GlassAlertDialog(
+       title: title,
+       titlePadding: const .only(left: 22, top: 16, right: 22),
+       contentPadding: const .symmetric(vertical: 5),
+diff --git a/lib/common/widgets/dialog/report_member.dart b/lib/common/widgets/dialog/report_member.dart
+index 485b362..74760fc 100644
+--- a/lib/common/widgets/dialog/report_member.dart
++++ b/lib/common/widgets/dialog/report_member.dart
+@@ -6,6 +6,7 @@ import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
+ import 'package:get/get.dart';
+ import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
+ import 'package:material_ui/material_ui.dart';
++import 'package:PiliPlus/common/widgets/liquid_glass/liquid_glass.dart';
+ 
+ const _reason = ['头像违规', '昵称违规', '签名违规'];
+ 
+@@ -23,7 +24,7 @@ Future<void> showMemberReportDialog(
+     context: context,
+     builder: (context) {
+       final theme = Theme.of(context);
+-      return AlertDialog(
++      return GlassAlertDialog(
+         clipBehavior: Clip.hardEdge,
+         contentPadding: const EdgeInsets.symmetric(vertical: 16),
+         titleTextStyle: theme.textTheme.bodyMedium,
+diff --git a/lib/common/widgets/image_grid/image_grid_view.dart b/lib/common/widgets/image_grid/image_grid_view.dart
+index 5026f0e..a6ede04 100644
+--- a/lib/common/widgets/image_grid/image_grid_view.dart
++++ b/lib/common/widgets/image_grid/image_grid_view.dart
+@@ -35,6 +35,7 @@ import 'package:flutter/services.dart' show HapticFeedback;
+ import 'package:get/get_core/src/get_main.dart';
+ import 'package:get/get_navigation/src/extension_navigation.dart';
+ import 'package:material_ui/material_ui.dart';
++import 'package:PiliPlus/common/widgets/liquid_glass/liquid_glass.dart';
+ 
+ class ImageModel {
+   ImageModel({
+@@ -162,7 +163,7 @@ class ImageGridView extends StatelessWidget {
+   void _showMenu(BuildContext context, int index, Offset offset) {
+     HapticFeedback.mediumImpact();
+     final item = picArr[index];
+-    showMenu(
++    showGlassMenu(
+       context: context,
+       position: PageUtils.menuPosition(offset),
+       items: [
+diff --git a/lib/common/widgets/image_viewer/gallery_viewer.dart b/lib/common/widgets/image_viewer/gallery_viewer.dart
+index 2f760da..19395f7 100644
+--- a/lib/common/widgets/image_viewer/gallery_viewer.dart
++++ b/lib/common/widgets/image_viewer/gallery_viewer.dart
+@@ -48,6 +48,7 @@ import 'package:get/get.dart';
+ import 'package:material_ui/material_ui.dart' hide Image, LoadingIndicator;
+ import 'package:media_kit/media_kit.dart';
+ import 'package:media_kit_video/media_kit_video.dart';
++import 'package:PiliPlus/common/widgets/liquid_glass/liquid_glass.dart';
+ 
+ ///
+ /// created by dom on 2026/02/14
+@@ -501,7 +502,7 @@ class _GalleryViewerState extends State<GalleryViewer>
+     HapticFeedback.mediumImpact();
+     showDialog(
+       context: context,
+-      builder: (context) => SimpleDialog(
++      builder: (context) => GlassSimpleDialog(
+         clipBehavior: Clip.hardEdge,
+         contentPadding: const EdgeInsets.symmetric(vertical: 12),
+         children: [
+@@ -569,7 +570,7 @@ class _GalleryViewerState extends State<GalleryViewer>
+   void _showDesktopMenu(TapUpDetails details) {
+     final item = widget.sources[_currIndex.value];
+     if (item.sourceType == .fileImage) return;
+-    showMenu(
++    showGlassMenu(
+       context: context,
+       position: PageUtils.menuPosition(details.globalPosition),
+       items: [
+diff --git a/lib/common/widgets/liquid_glass/glass_base.dart b/lib/common/widgets/liquid_glass/glass_base.dart
+new file mode 100644
+index 0000000..11bc79a
+--- /dev/null
++++ b/lib/common/widgets/liquid_glass/glass_base.dart
+@@ -0,0 +1,75 @@
++import 'package:flutter/foundation.dart';
++import 'package:liquid_glass_shader/liquid_glass_shader.dart';
++import 'package:material_ui/material_ui.dart';
++
++/// PiliPlus currently enables the native liquid-glass path on Android only.
++///
++/// The glass renderer itself works on other Impeller platforms. Keeping the
++/// switch here makes it easy to extend the feature later without touching the
++/// call sites again.
++bool get liquidGlassEnabled =>
++    !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
++
++GlassThemeData glassThemeOf(BuildContext context) =>
++    Theme.of(context).brightness == Brightness.dark
++    ? GlassThemeData.dark()
++    : GlassThemeData.light();
++
++BorderRadiusGeometry glassRadiusFromShape(
++  ShapeBorder? shape, {
++  BorderRadiusGeometry fallback = const BorderRadius.all(Radius.circular(28)),
++}) {
++  if (shape is RoundedRectangleBorder) {
++    return shape.borderRadius;
++  }
++  return fallback;
++}
++
++/// A small wrapper around [GlassSurface].
++///
++/// `GlassSurface` uses the framework Material library internally and therefore
++/// installs a default text style from the deprecated framework theme. PiliPlus
++/// has migrated to `material_ui`, so restore the ambient text style inside the
++/// glass surface to keep the application's typography.
++class PiliGlass extends StatelessWidget {
++  const PiliGlass({
++    super.key,
++    required this.child,
++    this.borderRadius,
++    this.padding = EdgeInsets.zero,
++    this.style = GlassStyle.regular,
++    this.shadows,
++    this.enabled = true,
++  });
++
++  final Widget child;
++  final BorderRadiusGeometry? borderRadius;
++  final EdgeInsetsGeometry padding;
++  final GlassStyle style;
++  final List<BoxShadow>? shadows;
++  final bool enabled;
++
++  @override
++  Widget build(BuildContext context) {
++    if (!enabled || !liquidGlassEnabled) {
++      return child;
++    }
++    final textStyle = DefaultTextStyle.of(context);
++    return GlassSurface(
++      borderRadius: borderRadius,
++      padding: padding,
++      style: style,
++      shadows: shadows,
++      child: DefaultTextStyle(
++        style: textStyle.style,
++        textAlign: textStyle.textAlign,
++        softWrap: textStyle.softWrap,
++        overflow: textStyle.overflow,
++        maxLines: textStyle.maxLines,
++        textHeightBehavior: textStyle.textHeightBehavior,
++        textWidthBasis: textStyle.textWidthBasis,
++        child: child,
++      ),
++    );
++  }
++}
+diff --git a/lib/common/widgets/liquid_glass/glass_bottom_sheet.dart b/lib/common/widgets/liquid_glass/glass_bottom_sheet.dart
+new file mode 100644
+index 0000000..9007182
+--- /dev/null
++++ b/lib/common/widgets/liquid_glass/glass_bottom_sheet.dart
+@@ -0,0 +1,99 @@
++import 'package:material_ui/material_ui.dart';
++
++import 'package:PiliPlus/common/widgets/liquid_glass/glass_base.dart';
++
++const _glassSheetShadows = <BoxShadow>[
++  BoxShadow(color: Color(0x2E000000), blurRadius: 28, offset: Offset(0, -6)),
++];
++
++const _defaultGlassSheetRadius = BorderRadius.vertical(
++  top: Radius.circular(18),
++);
++
++Future<T?> showGlassModalBottomSheet<T>({
++  required BuildContext context,
++  required WidgetBuilder builder,
++  Color? backgroundColor,
++  String? barrierLabel,
++  double? elevation,
++  ShapeBorder? shape,
++  Clip? clipBehavior,
++  BoxConstraints? constraints,
++  Color? barrierColor,
++  bool isScrollControlled = false,
++  double scrollControlDisabledMaxHeightRatio = 9 / 16,
++  bool useRootNavigator = false,
++  bool isDismissible = true,
++  bool enableDrag = true,
++  bool? showDragHandle,
++  bool useSafeArea = false,
++  RouteSettings? routeSettings,
++  AnimationController? transitionAnimationController,
++  Offset? anchorPoint,
++  AnimationStyle? sheetAnimationStyle,
++  bool? requestFocus,
++}) {
++  if (!liquidGlassEnabled) {
++    return showModalBottomSheet<T>(
++      context: context,
++      builder: builder,
++      backgroundColor: backgroundColor,
++      barrierLabel: barrierLabel,
++      elevation: elevation,
++      shape: shape,
++      clipBehavior: clipBehavior,
++      constraints: constraints,
++      barrierColor: barrierColor,
++      isScrollControlled: isScrollControlled,
++      scrollControlDisabledMaxHeightRatio: scrollControlDisabledMaxHeightRatio,
++      useRootNavigator: useRootNavigator,
++      isDismissible: isDismissible,
++      enableDrag: enableDrag,
++      showDragHandle: showDragHandle,
++      useSafeArea: useSafeArea,
++      routeSettings: routeSettings,
++      transitionAnimationController: transitionAnimationController,
++      anchorPoint: anchorPoint,
++      sheetAnimationStyle: sheetAnimationStyle,
++      requestFocus: requestFocus,
++    );
++  }
++
++  final theme = Theme.of(context);
++  final effectiveShape =
++      shape ??
++      theme.bottomSheetTheme.shape ??
++      const RoundedRectangleBorder(borderRadius: _defaultGlassSheetRadius);
++  final radius = glassRadiusFromShape(
++    effectiveShape,
++    fallback: _defaultGlassSheetRadius,
++  );
++
++  return showModalBottomSheet<T>(
++    context: context,
++    builder: (context) => PiliGlass(
++      borderRadius: radius,
++      shadows: _glassSheetShadows,
++      child: Builder(builder: builder),
++    ),
++    backgroundColor: Colors.transparent,
++    barrierLabel: barrierLabel,
++    elevation: 0,
++    shape: effectiveShape,
++    clipBehavior: clipBehavior,
++    constraints: constraints,
++    barrierColor: barrierColor,
++    isScrollControlled: isScrollControlled,
++    scrollControlDisabledMaxHeightRatio: scrollControlDisabledMaxHeightRatio,
++    useRootNavigator: useRootNavigator,
++    isDismissible: isDismissible,
++    enableDrag: enableDrag,
++    showDragHandle: showDragHandle,
++    useSafeArea: useSafeArea,
++    routeSettings: routeSettings,
++    transitionAnimationController: transitionAnimationController,
++    anchorPoint: anchorPoint,
++    sheetAnimationStyle: sheetAnimationStyle,
++    requestFocus: requestFocus,
++  );
++}
+diff --git a/lib/common/widgets/liquid_glass/glass_dialog.dart b/lib/common/widgets/liquid_glass/glass_dialog.dart
+new file mode 100644
+index 0000000..0337273
+--- /dev/null
++++ b/lib/common/widgets/liquid_glass/glass_dialog.dart
+@@ -0,0 +1,519 @@
++import 'dart:ui' show SemanticsRole, clampDouble, lerpDouble;
++
++import 'package:material_ui/material_ui.dart';
++
++import 'package:PiliPlus/common/widgets/liquid_glass/glass_base.dart';
++
++const _glassDialogShadows = <BoxShadow>[
++  BoxShadow(color: Color(0x33000000), blurRadius: 30, offset: Offset(0, 10)),
++];
++
++class GlassDialog extends StatelessWidget {
++  const GlassDialog({
++    super.key,
++    this.backgroundColor,
++    this.elevation,
++    this.shadowColor,
++    this.surfaceTintColor,
++    this.insetAnimationDuration = const Duration(milliseconds: 100),
++    this.insetAnimationCurve = Curves.decelerate,
++    this.insetPadding,
++    this.clipBehavior,
++    this.shape,
++    this.alignment,
++    this.child,
++    this.semanticsRole = SemanticsRole.dialog,
++    this.constraints,
++  });
++
++  final Color? backgroundColor;
++  final double? elevation;
++  final Color? shadowColor;
++  final Color? surfaceTintColor;
++  final Duration insetAnimationDuration;
++  final Curve insetAnimationCurve;
++  final EdgeInsets? insetPadding;
++  final Clip? clipBehavior;
++  final ShapeBorder? shape;
++  final AlignmentGeometry? alignment;
++  final Widget? child;
++  final SemanticsRole semanticsRole;
++  final BoxConstraints? constraints;
++
++  @override
++  Widget build(BuildContext context) {
++    if (!liquidGlassEnabled) {
++      return Dialog(
++        backgroundColor: backgroundColor,
++        elevation: elevation,
++        shadowColor: shadowColor,
++        surfaceTintColor: surfaceTintColor,
++        insetAnimationDuration: insetAnimationDuration,
++        insetAnimationCurve: insetAnimationCurve,
++        insetPadding: insetPadding,
++        clipBehavior: clipBehavior,
++        shape: shape,
++        alignment: alignment,
++        semanticsRole: semanticsRole,
++        constraints: constraints,
++        child: child,
++      );
++    }
++
++    final effectiveShape = shape ?? DialogTheme.of(context).shape;
++    final radius = glassRadiusFromShape(effectiveShape);
++
++    return Dialog(
++      backgroundColor: Colors.transparent,
++      elevation: 0,
++      shadowColor: Colors.transparent,
++      surfaceTintColor: Colors.transparent,
++      insetAnimationDuration: insetAnimationDuration,
++      insetAnimationCurve: insetAnimationCurve,
++      insetPadding: insetPadding,
++      clipBehavior: Clip.none,
++      shape: effectiveShape,
++      alignment: alignment,
++      semanticsRole: semanticsRole,
++      constraints: constraints,
++      child: PiliGlass(
++        borderRadius: radius,
++        shadows: _glassDialogShadows,
++        child: child ?? const SizedBox.shrink(),
++      ),
++    );
++  }
++}
++
++/// [AlertDialog] with a liquid-glass surface.
++class GlassAlertDialog extends StatelessWidget {
++  const GlassAlertDialog({
++    super.key,
++    this.icon,
++    this.iconPadding,
++    this.iconColor,
++    this.title,
++    this.titlePadding,
++    this.titleTextStyle,
++    this.content,
++    this.contentPadding,
++    this.contentTextStyle,
++    this.actions,
++    this.actionsPadding,
++    this.actionsAlignment,
++    this.actionsOverflowAlignment,
++    this.actionsOverflowDirection,
++    this.actionsOverflowButtonSpacing,
++    this.buttonPadding,
++    this.backgroundColor,
++    this.elevation,
++    this.shadowColor,
++    this.surfaceTintColor,
++    this.semanticLabel,
++    this.insetPadding,
++    this.clipBehavior,
++    this.shape,
++    this.alignment,
++    this.constraints,
++    this.scrollable = false,
++  });
++
++  final Widget? icon;
++  final EdgeInsetsGeometry? iconPadding;
++  final Color? iconColor;
++  final Widget? title;
++  final EdgeInsetsGeometry? titlePadding;
++  final TextStyle? titleTextStyle;
++  final Widget? content;
++  final EdgeInsetsGeometry? contentPadding;
++  final TextStyle? contentTextStyle;
++  final List<Widget>? actions;
++  final EdgeInsetsGeometry? actionsPadding;
++  final MainAxisAlignment? actionsAlignment;
++  final OverflowBarAlignment? actionsOverflowAlignment;
++  final VerticalDirection? actionsOverflowDirection;
++  final double? actionsOverflowButtonSpacing;
++  final EdgeInsetsGeometry? buttonPadding;
++  final Color? backgroundColor;
++  final double? elevation;
++  final Color? shadowColor;
++  final Color? surfaceTintColor;
++  final String? semanticLabel;
++  final EdgeInsets? insetPadding;
++  final Clip? clipBehavior;
++  final ShapeBorder? shape;
++  final AlignmentGeometry? alignment;
++  final BoxConstraints? constraints;
++  final bool scrollable;
++
++  @override
++  Widget build(BuildContext context) {
++    if (!liquidGlassEnabled) {
++      return AlertDialog(
++        icon: icon,
++        iconPadding: iconPadding,
++        iconColor: iconColor,
++        title: title,
++        titlePadding: titlePadding,
++        titleTextStyle: titleTextStyle,
++        content: content,
++        contentPadding: contentPadding,
++        contentTextStyle: contentTextStyle,
++        actions: actions,
++        actionsPadding: actionsPadding,
++        actionsAlignment: actionsAlignment,
++        actionsOverflowAlignment: actionsOverflowAlignment,
++        actionsOverflowDirection: actionsOverflowDirection,
++        actionsOverflowButtonSpacing: actionsOverflowButtonSpacing,
++        buttonPadding: buttonPadding,
++        backgroundColor: backgroundColor,
++        elevation: elevation,
++        shadowColor: shadowColor,
++        surfaceTintColor: surfaceTintColor,
++        semanticLabel: semanticLabel,
++        insetPadding: insetPadding,
++        clipBehavior: clipBehavior,
++        shape: shape,
++        alignment: alignment,
++        constraints: constraints,
++        scrollable: scrollable,
++      );
++    }
++
++    final theme = Theme.of(context);
++    final dialogTheme = DialogTheme.of(context);
++    final label =
++        semanticLabel ?? MaterialLocalizations.of(context).alertDialogLabel;
++    const fontSizeToScale = 14.0;
++    final effectiveTextScale =
++        MediaQuery.textScalerOf(context).scale(fontSizeToScale) /
++        fontSizeToScale;
++    final paddingScaleFactor = _scalePadding(effectiveTextScale);
++    final textDirection = Directionality.maybeOf(context);
++
++    Widget? iconWidget;
++    Widget? titleWidget;
++    Widget? contentWidget;
++    Widget? actionsWidget;
++
++    if (icon != null) {
++      final belowIsTitle = title != null;
++      final belowIsContent = !belowIsTitle && content != null;
++      final defaultPadding = EdgeInsets.only(
++        left: 24.0,
++        top: 24.0,
++        right: 24.0,
++        bottom: belowIsTitle
++            ? 16.0
++            : belowIsContent
++            ? 0.0
++            : 24.0,
++      );
++      final effectivePadding =
++          iconPadding?.resolve(textDirection) ?? defaultPadding;
++      iconWidget = Padding(
++        padding: EdgeInsets.only(
++          left: effectivePadding.left * paddingScaleFactor,
++          right: effectivePadding.right * paddingScaleFactor,
++          top: effectivePadding.top * paddingScaleFactor,
++          bottom: effectivePadding.bottom,
++        ),
++        child: IconTheme(
++          data: IconThemeData(
++            color:
++                iconColor ??
++                dialogTheme.iconColor ??
++                theme.colorScheme.secondary,
++          ),
++          child: icon!,
++        ),
++      );
++    }
++
++    if (title != null) {
++      final defaultPadding = EdgeInsets.only(
++        left: 24.0,
++        top: icon == null ? 24.0 : 0.0,
++        right: 24.0,
++        bottom: content == null ? 20.0 : 0.0,
++      );
++      final effectivePadding =
++          titlePadding?.resolve(textDirection) ?? defaultPadding;
++      titleWidget = Padding(
++        padding: EdgeInsets.only(
++          left: effectivePadding.left * paddingScaleFactor,
++          right: effectivePadding.right * paddingScaleFactor,
++          top: icon == null
++              ? effectivePadding.top * paddingScaleFactor
++              : effectivePadding.top,
++          bottom: effectivePadding.bottom,
++        ),
++        child: DefaultTextStyle(
++          style:
++              titleTextStyle ??
++              dialogTheme.titleTextStyle ??
++              theme.textTheme.headlineSmall!,
++          textAlign: icon == null ? TextAlign.start : TextAlign.center,
++          child: Semantics(namesRoute: false, container: true, child: title),
++        ),
++      );
++    }
++
++    if (content != null) {
++      final defaultPadding = EdgeInsets.only(
++        left: 24.0,
++        top: theme.useMaterial3 ? 16.0 : 20.0,
++        right: 24.0,
++        bottom: 24.0,
++      );
++      final effectivePadding =
++          contentPadding?.resolve(textDirection) ?? defaultPadding;
++      contentWidget = Padding(
++        padding: EdgeInsets.only(
++          left: effectivePadding.left * paddingScaleFactor,
++          right: effectivePadding.right * paddingScaleFactor,
++          top: title == null && icon == null
++              ? effectivePadding.top * paddingScaleFactor
++              : effectivePadding.top,
++          bottom: effectivePadding.bottom,
++        ),
++        child: DefaultTextStyle(
++          style:
++              contentTextStyle ??
++              dialogTheme.contentTextStyle ??
++              theme.textTheme.bodyMedium!,
++          child: Semantics(
++            container: true,
++            explicitChildNodes: true,
++            child: content,
++          ),
++        ),
++      );
++    }
++
++    if (actions != null) {
++      final spacing = (buttonPadding?.horizontal ?? 16) / 2;
++      final isFirst = icon == null && title == null && content == null;
++      final defaultPadding =
++          (dialogTheme.actionsPadding ??
++                  const EdgeInsets.fromLTRB(24.0, 0.0, 24.0, 24.0))
++              .add(
++                isFirst ? const EdgeInsets.only(top: 24.0) : EdgeInsets.zero,
++              );
++      actionsWidget = Padding(
++        padding: actionsPadding ?? defaultPadding,
++        child: OverflowBar(
++          alignment: actionsAlignment ?? MainAxisAlignment.end,
++          spacing: spacing,
++          overflowAlignment:
++              actionsOverflowAlignment ?? OverflowBarAlignment.end,
++          overflowDirection: actionsOverflowDirection ?? VerticalDirection.down,
++          overflowSpacing: actionsOverflowButtonSpacing ?? 0,
++          children: actions!,
++        ),
++      );
++    }
++
++    late final List<Widget> columnChildren;
++    if (scrollable) {
++      columnChildren = <Widget>[
++        if (title != null || content != null)
++          Flexible(
++            child: SingleChildScrollView(
++              child: Column(
++                mainAxisSize: MainAxisSize.min,
++                crossAxisAlignment: CrossAxisAlignment.stretch,
++                children: <Widget>[?iconWidget, ?titleWidget, ?contentWidget],
++              ),
++            ),
++          ),
++        ?actionsWidget,
++      ];
++    } else {
++      columnChildren = <Widget>[
++        ?iconWidget,
++        ?titleWidget,
++        if (contentWidget != null) Flexible(child: contentWidget),
++        ?actionsWidget,
++      ];
++    }
++
++    Widget dialogChild = IntrinsicWidth(
++      child: Column(
++        mainAxisSize: MainAxisSize.min,
++        crossAxisAlignment: CrossAxisAlignment.stretch,
++        children: columnChildren,
++      ),
++    );
++    dialogChild = Semantics(
++      scopesRoute: true,
++      explicitChildNodes: true,
++      namesRoute: true,
++      label: label,
++      child: dialogChild,
++    );
++
++    return GlassDialog(
++      insetPadding: insetPadding,
++      clipBehavior: clipBehavior,
++      shape: shape,
++      alignment: alignment,
++      constraints: constraints,
++      semanticsRole: SemanticsRole.alertDialog,
++      child: dialogChild,
++    );
++  }
++}
++
++/// [SimpleDialog] with a liquid-glass surface.
++class GlassSimpleDialog extends StatelessWidget {
++  const GlassSimpleDialog({
++    super.key,
++    this.title,
++    this.titlePadding = const EdgeInsets.fromLTRB(24.0, 24.0, 24.0, 0.0),
++    this.titleTextStyle,
++    this.children,
++    this.contentPadding = const EdgeInsets.fromLTRB(0.0, 12.0, 0.0, 16.0),
++    this.contentTextStyle,
++    this.backgroundColor,
++    this.elevation,
++    this.shadowColor,
++    this.surfaceTintColor,
++    this.semanticLabel,
++    this.insetPadding,
++    this.clipBehavior,
++    this.shape,
++    this.alignment,
++    this.constraints,
++  });
++
++  final Widget? title;
++  final EdgeInsetsGeometry titlePadding;
++  final TextStyle? titleTextStyle;
++  final List<Widget>? children;
++  final EdgeInsetsGeometry contentPadding;
++  final TextStyle? contentTextStyle;
++  final Color? backgroundColor;
++  final double? elevation;
++  final Color? shadowColor;
++  final Color? surfaceTintColor;
++  final String? semanticLabel;
++  final EdgeInsets? insetPadding;
++  final Clip? clipBehavior;
++  final ShapeBorder? shape;
++  final AlignmentGeometry? alignment;
++  final BoxConstraints? constraints;
++
++  @override
++  Widget build(BuildContext context) {
++    if (!liquidGlassEnabled) {
++      return SimpleDialog(
++        title: title,
++        titlePadding: titlePadding,
++        titleTextStyle: titleTextStyle,
++        contentPadding: contentPadding,
++        contentTextStyle: contentTextStyle,
++        backgroundColor: backgroundColor,
++        elevation: elevation,
++        shadowColor: shadowColor,
++        surfaceTintColor: surfaceTintColor,
++        semanticLabel: semanticLabel,
++        insetPadding: insetPadding,
++        clipBehavior: clipBehavior,
++        shape: shape,
++        alignment: alignment,
++        constraints: constraints,
++        children: children,
++      );
++    }
++
++    final theme = Theme.of(context);
++    final dialogTheme = DialogTheme.of(context);
++    final label =
++        semanticLabel ?? MaterialLocalizations.of(context).dialogLabel;
++    final effectiveTitleTextStyle =
++        titleTextStyle ??
++        dialogTheme.titleTextStyle ??
++        theme.textTheme.titleLarge!;
++    final fontSize = effectiveTitleTextStyle.fontSize ?? 14.0;
++    final fontSizeToScale = fontSize == 0.0 ? 14.0 : fontSize;
++    final effectiveTextScale =
++        MediaQuery.textScalerOf(context).scale(fontSizeToScale) /
++        fontSizeToScale;
++    final paddingScaleFactor = _scalePadding(effectiveTextScale);
++    final textDirection = Directionality.maybeOf(context);
++
++    Widget? titleWidget;
++    if (title != null) {
++      final effectivePadding = titlePadding.resolve(textDirection);
++      titleWidget = Padding(
++        padding: EdgeInsets.only(
++          left: effectivePadding.left * paddingScaleFactor,
++          right: effectivePadding.right * paddingScaleFactor,
++          top: effectivePadding.top * paddingScaleFactor,
++          bottom: children == null
++              ? effectivePadding.bottom * paddingScaleFactor
++              : effectivePadding.bottom,
++        ),
++        child: DefaultTextStyle(
++          style: effectiveTitleTextStyle,
++          child: Semantics(namesRoute: false, container: true, child: title),
++        ),
++      );
++    }
++
++    Widget? contentWidget;
++    if (children != null) {
++      final effectivePadding = contentPadding.resolve(textDirection);
++      contentWidget = Flexible(
++        child: SingleChildScrollView(
++          padding: EdgeInsets.only(
++            left: effectivePadding.left * paddingScaleFactor,
++            right: effectivePadding.right * paddingScaleFactor,
++            top: title == null
++                ? effectivePadding.top * paddingScaleFactor
++                : effectivePadding.top,
++            bottom: effectivePadding.bottom * paddingScaleFactor,
++          ),
++          child: DefaultTextStyle(
++            style:
++                contentTextStyle ??
++                dialogTheme.contentTextStyle ??
++                theme.textTheme.bodyMedium!,
++            child: ListBody(children: children!),
++          ),
++        ),
++      );
++    }
++
++    Widget dialogChild = IntrinsicWidth(
++      stepWidth: 56.0,
++      child: Column(
++        mainAxisSize: MainAxisSize.min,
++        crossAxisAlignment: CrossAxisAlignment.stretch,
++        children: <Widget>[?titleWidget, ?contentWidget],
++      ),
++    );
++    dialogChild = Semantics(
++      scopesRoute: true,
++      explicitChildNodes: true,
++      namesRoute: true,
++      label: label,
++      child: dialogChild,
++    );
++
++    return GlassDialog(
++      insetPadding: insetPadding,
++      clipBehavior: clipBehavior,
++      shape: shape,
++      alignment: alignment,
++      constraints: constraints,
++      child: dialogChild,
++    );
++  }
++}
++
++double _scalePadding(double textScaleFactor) {
++  final clampedTextScaleFactor = clampDouble(textScaleFactor, 1.0, 2.0);
++  return lerpDouble(1.0, 1.0 / 3.0, clampedTextScaleFactor - 1.0)!;
++}
+diff --git a/lib/common/widgets/liquid_glass/glass_menu.dart b/lib/common/widgets/liquid_glass/glass_menu.dart
+new file mode 100644
+index 0000000..fe5f76c
+--- /dev/null
++++ b/lib/common/widgets/liquid_glass/glass_menu.dart
+@@ -0,0 +1,475 @@
++import 'package:flutter/foundation.dart';
++import 'package:material_ui/material_ui.dart';
++
++import 'package:PiliPlus/common/widgets/liquid_glass/glass_base.dart';
++
++const _glassMenuShadows = <BoxShadow>[
++  BoxShadow(color: Color(0x33000000), blurRadius: 26, offset: Offset(0, 10)),
++];
++
++const _kMenuScreenPadding = 8.0;
++
++Future<T?> showGlassMenu<T>({
++  required BuildContext context,
++  RelativeRect? position,
++  PopupMenuPositionBuilder? positionBuilder,
++  required List<PopupMenuEntry<T>> items,
++  T? initialValue,
++  double? elevation,
++  Color? shadowColor,
++  Color? surfaceTintColor,
++  String? semanticLabel,
++  ShapeBorder? shape,
++  EdgeInsetsGeometry? menuPadding,
++  Color? color,
++  bool useRootNavigator = false,
++  BoxConstraints? constraints,
++  Clip clipBehavior = Clip.none,
++  RouteSettings? routeSettings,
++  AnimationStyle? popUpAnimationStyle,
++  bool? requestFocus,
++}) {
++  assert((position != null) != (positionBuilder != null));
++
++  if (!liquidGlassEnabled) {
++    return showMenu<T>(
++      context: context,
++      position: position,
++      positionBuilder: positionBuilder,
++      items: items,
++      initialValue: initialValue,
++      elevation: elevation,
++      shadowColor: shadowColor,
++      surfaceTintColor: surfaceTintColor,
++      semanticLabel: semanticLabel,
++      shape: shape,
++      menuPadding: menuPadding,
++      color: color,
++      useRootNavigator: useRootNavigator,
++      constraints: constraints,
++      clipBehavior: clipBehavior,
++      routeSettings: routeSettings,
++      popUpAnimationStyle: popUpAnimationStyle,
++      requestFocus: requestFocus,
++    );
++  }
++
++  final theme = Theme.of(context);
++  final popupMenuTheme = PopupMenuTheme.of(context);
++  final effectivePadding =
++      menuPadding ??
++      popupMenuTheme.menuPadding ??
++      const EdgeInsets.symmetric(vertical: 8);
++  final effectiveConstraints =
++      constraints ?? const BoxConstraints(minWidth: 112, maxWidth: 280);
++  final radius = glassRadiusFromShape(
++    shape ?? popupMenuTheme.shape,
++    fallback: const BorderRadius.all(Radius.circular(18)),
++  );
++  final barrierLabel = MaterialLocalizations.of(context).menuDismissLabel;
++  final duration =
++      popUpAnimationStyle?.duration ?? const Duration(milliseconds: 180);
++
++  return showGeneralDialog<T>(
++    context: context,
++    barrierDismissible: true,
++    barrierLabel: barrierLabel,
++    barrierColor: Colors.transparent,
++    transitionDuration: duration,
++    useRootNavigator: useRootNavigator,
++    routeSettings: routeSettings,
++    requestFocus: requestFocus,
++    transitionBuilder: (context, animation, secondaryAnimation, child) {
++      return FadeTransition(
++        opacity: animation.drive(CurveTween(curve: Curves.easeOut)),
++        child: child,
++      );
++    },
++    pageBuilder: (context, animation, secondaryAnimation) {
++      final mediaQuery = MediaQuery.of(context);
++      final children = <Widget>[];
++      for (final item in items) {
++        if (initialValue != null && item.represents(initialValue)) {
++          children.add(ColoredBox(color: theme.highlightColor, child: item));
++        } else {
++          children.add(item);
++        }
++      }
++
++      final menu = ConstrainedBox(
++        constraints: effectiveConstraints,
++        child: IntrinsicWidth(
++          stepWidth: 56,
++          child: PiliGlass(
++            borderRadius: radius,
++            shadows: _glassMenuShadows,
++            child: Material(
++              type: MaterialType.transparency,
++              child: Padding(
++                padding: effectivePadding,
++                child: SingleChildScrollView(
++                  child: Column(
++                    mainAxisSize: MainAxisSize.min,
++                    crossAxisAlignment: CrossAxisAlignment.stretch,
++                    children: children,
++                  ),
++                ),
++              ),
++            ),
++          ),
++        ),
++      );
++
++      return MediaQuery.removePadding(
++        context: context,
++        removeTop: true,
++        removeBottom: true,
++        removeLeft: true,
++        removeRight: true,
++        child: LayoutBuilder(
++          builder: (context, boxConstraints) {
++            final effectivePosition =
++                positionBuilder?.call(context, boxConstraints) ?? position;
++            if (effectivePosition == null) {
++              return const SizedBox.shrink();
++            }
++            return CustomSingleChildLayout(
++              delegate: _GlassMenuLayout(
++                position: effectivePosition,
++                textDirection: Directionality.of(context),
++                padding: mediaQuery.padding,
++                avoidBounds: DisplayFeatureSubScreen.avoidBounds(
++                  mediaQuery,
++                ).toSet(),
++              ),
++              child: menu,
++            );
++          },
++        ),
++      );
++    },
++  );
++}
++
++class GlassPopupMenuButton<T> extends StatefulWidget {
++  const GlassPopupMenuButton({
++    super.key,
++    required this.itemBuilder,
++    this.initialValue,
++    this.onOpened,
++    this.onSelected,
++    this.onCanceled,
++    this.tooltip,
++    this.elevation,
++    this.shadowColor,
++    this.surfaceTintColor,
++    this.padding = const EdgeInsets.all(8.0),
++    this.menuPadding,
++    this.child,
++    this.borderRadius,
++    this.splashRadius,
++    this.icon,
++    this.iconSize,
++    this.offset = Offset.zero,
++    this.enabled = true,
++    this.shape,
++    this.color,
++    this.iconColor,
++    this.enableFeedback,
++    this.constraints,
++    this.position,
++    this.clipBehavior = Clip.none,
++    this.useRootNavigator = false,
++    this.popUpAnimationStyle,
++    this.routeSettings,
++    this.style,
++    this.requestFocus,
++  }) : assert(
++         !(child != null && icon != null),
++         'You can only pass child or icon, not both.',
++       );
++
++  final List<PopupMenuEntry<T>> Function(BuildContext context) itemBuilder;
++  final T? initialValue;
++  final VoidCallback? onOpened;
++  final ValueChanged<T>? onSelected;
++  final VoidCallback? onCanceled;
++  final String? tooltip;
++  final double? elevation;
++  final Color? shadowColor;
++  final Color? surfaceTintColor;
++  final EdgeInsetsGeometry padding;
++  final EdgeInsetsGeometry? menuPadding;
++  final Widget? child;
++  final BorderRadius? borderRadius;
++  final double? splashRadius;
++  final Widget? icon;
++  final double? iconSize;
++  final Offset offset;
++  final bool enabled;
++  final ShapeBorder? shape;
++  final Color? color;
++  final Color? iconColor;
++  final bool? enableFeedback;
++  final BoxConstraints? constraints;
++  final PopupMenuPosition? position;
++  final Clip clipBehavior;
++  final bool useRootNavigator;
++  final AnimationStyle? popUpAnimationStyle;
++  final RouteSettings? routeSettings;
++  final ButtonStyle? style;
++  final bool? requestFocus;
++
++  @override
++  State<GlassPopupMenuButton<T>> createState() =>
++      _GlassPopupMenuButtonState<T>();
++}
++
++class _GlassPopupMenuButtonState<T> extends State<GlassPopupMenuButton<T>> {
++  bool _isMenuExpanded = false;
++
++  @override
++  Widget build(BuildContext context) {
++    if (!liquidGlassEnabled) {
++      return PopupMenuButton<T>(
++        itemBuilder: widget.itemBuilder,
++        initialValue: widget.initialValue,
++        onOpened: widget.onOpened,
++        onSelected: widget.onSelected,
++        onCanceled: widget.onCanceled,
++        tooltip: widget.tooltip,
++        elevation: widget.elevation,
++        shadowColor: widget.shadowColor,
++        surfaceTintColor: widget.surfaceTintColor,
++        padding: widget.padding,
++        menuPadding: widget.menuPadding,
++        borderRadius: widget.borderRadius,
++        splashRadius: widget.splashRadius,
++        icon: widget.icon,
++        iconSize: widget.iconSize,
++        offset: widget.offset,
++        enabled: widget.enabled,
++        shape: widget.shape,
++        color: widget.color,
++        iconColor: widget.iconColor,
++        enableFeedback: widget.enableFeedback,
++        constraints: widget.constraints,
++        position: widget.position,
++        clipBehavior: widget.clipBehavior,
++        useRootNavigator: widget.useRootNavigator,
++        popUpAnimationStyle: widget.popUpAnimationStyle,
++        routeSettings: widget.routeSettings,
++        style: widget.style,
++        requestFocus: widget.requestFocus,
++        child: widget.child,
++      );
++    }
++
++    final popupMenuTheme = PopupMenuTheme.of(context);
++    final iconTheme = IconTheme.of(context);
++    final enableFeedback =
++        widget.enableFeedback ?? popupMenuTheme.enableFeedback ?? true;
++    final tooltip =
++        widget.tooltip ?? MaterialLocalizations.of(context).showMenuTooltip;
++
++    if (widget.child != null) {
++      return Semantics(
++        button: true,
++        enabled: widget.enabled,
++        expanded: _isMenuExpanded,
++        child: Tooltip(
++          message: tooltip,
++          child: InkWell(
++            borderRadius: widget.borderRadius,
++            onTap: widget.enabled ? _showButtonMenu : null,
++            radius: widget.splashRadius,
++            enableFeedback: enableFeedback,
++            child: widget.child,
++          ),
++        ),
++      );
++    }
++
++    return Semantics(
++      child: IconButton(
++        icon: Semantics(
++          expanded: _isMenuExpanded,
++          child: widget.icon ?? const Icon(Icons.more_vert),
++        ),
++        padding: widget.padding,
++        splashRadius: widget.splashRadius,
++        iconSize: widget.iconSize ?? popupMenuTheme.iconSize ?? iconTheme.size,
++        color: widget.iconColor ?? popupMenuTheme.iconColor ?? iconTheme.color,
++        tooltip: tooltip,
++        onPressed: widget.enabled ? _showButtonMenu : null,
++        enableFeedback: enableFeedback,
++        style: widget.style,
++      ),
++    );
++  }
++
++  RelativeRect _calculatePosition(BuildContext context) {
++    final button = context.findRenderObject();
++    final overlay = Navigator.of(
++      context,
++      rootNavigator: widget.useRootNavigator,
++    ).overlay?.context.findRenderObject();
++    if (button is! RenderBox || overlay is! RenderBox) {
++      return RelativeRect.fromRect(
++        Rect.zero,
++        Offset.zero & MediaQuery.sizeOf(context),
++      );
++    }
++
++    final popupMenuPosition =
++        widget.position ??
++        PopupMenuTheme.of(context).position ??
++        PopupMenuPosition.over;
++    late Offset offset;
++    switch (popupMenuPosition) {
++      case PopupMenuPosition.over:
++        offset = widget.offset;
++      case PopupMenuPosition.under:
++        offset = Offset(0.0, button.size.height) + widget.offset;
++        if (widget.child == null) {
++          offset -= Offset(0.0, widget.padding.vertical / 2);
++        }
++    }
++
++    return RelativeRect.fromRect(
++      Rect.fromPoints(
++        button.localToGlobal(offset, ancestor: overlay),
++        button.localToGlobal(
++          button.size.bottomRight(Offset.zero) + offset,
++          ancestor: overlay,
++        ),
++      ),
++      Offset.zero & overlay.size,
++    );
++  }
++
++  void _showButtonMenu() {
++    final items = widget.itemBuilder(context);
++    if (items.isEmpty) {
++      return;
++    }
++    widget.onOpened?.call();
++    setState(() => _isMenuExpanded = true);
++    final position = _calculatePosition(context);
++    showGlassMenu<T?>(
++      context: context,
++      position: position,
++      items: items,
++      initialValue: widget.initialValue,
++      elevation: widget.elevation,
++      shadowColor: widget.shadowColor,
++      surfaceTintColor: widget.surfaceTintColor,
++      shape: widget.shape,
++      menuPadding: widget.menuPadding,
++      color: widget.color,
++      useRootNavigator: widget.useRootNavigator,
++      constraints: widget.constraints,
++      clipBehavior: widget.clipBehavior,
++      routeSettings: widget.routeSettings,
++      popUpAnimationStyle: widget.popUpAnimationStyle,
++      requestFocus: widget.requestFocus,
++    ).then<void>((newValue) {
++      if (!mounted) {
++        return;
++      }
++      setState(() => _isMenuExpanded = false);
++      if (newValue == null) {
++        widget.onCanceled?.call();
++      } else {
++        widget.onSelected?.call(newValue);
++      }
++    });
++  }
++}
++
++class _GlassMenuLayout extends SingleChildLayoutDelegate {
++  _GlassMenuLayout({
++    required this.position,
++    required this.textDirection,
++    required this.padding,
++    required this.avoidBounds,
++  });
++
++  final RelativeRect position;
++  final TextDirection textDirection;
++  final EdgeInsets padding;
++  final Set<Rect> avoidBounds;
++
++  @override
++  BoxConstraints getConstraintsForChild(BoxConstraints constraints) {
++    return BoxConstraints.loose(constraints.biggest)
++        .deflate(const EdgeInsets.all(_kMenuScreenPadding) + padding);
++  }
++
++  @override
++  Offset getPositionForChild(Size size, Size childSize) {
++    final y = position.top;
++
++    final double x;
++    if (position.left > position.right) {
++      x = size.width - position.right - childSize.width;
++    } else if (position.left < position.right) {
++      x = position.left;
++    } else {
++      x = switch (textDirection) {
++        TextDirection.rtl => size.width - position.right - childSize.width,
++        TextDirection.ltr => position.left,
++      };
++    }
++
++    final wantedPosition = Offset(x, y);
++    final originCenter = position.toRect(Offset.zero & size).center;
++    final subScreens = DisplayFeatureSubScreen.subScreensInBounds(
++      Offset.zero & size,
++      avoidBounds,
++    );
++    final subScreen = _closestScreen(subScreens, originCenter);
++    return _fitInsideScreen(subScreen, childSize, wantedPosition);
++  }
++
++  Rect _closestScreen(Iterable<Rect> screens, Offset point) {
++    Rect closest = screens.first;
++    for (final screen in screens) {
++      if ((screen.center - point).distance <
++          (closest.center - point).distance) {
++        closest = screen;
++      }
++    }
++    return closest;
++  }
++
++  Offset _fitInsideScreen(Rect screen, Size childSize, Offset wantedPosition) {
++    var x = wantedPosition.dx;
++    var y = wantedPosition.dy;
++    if (x < screen.left + _kMenuScreenPadding + padding.left) {
++      x = screen.left + _kMenuScreenPadding + padding.left;
++    } else if (x + childSize.width >
++        screen.right - _kMenuScreenPadding - padding.right) {
++      x = screen.right - childSize.width - _kMenuScreenPadding - padding.right;
++    }
++    if (y < screen.top + _kMenuScreenPadding + padding.top) {
++      y = screen.top + _kMenuScreenPadding + padding.top;
++    } else if (y + childSize.height >
++        screen.bottom - _kMenuScreenPadding - padding.bottom) {
++      y =
++          screen.bottom -
++          childSize.height -
++          _kMenuScreenPadding -
++          padding.bottom;
++    }
++    return Offset(x, y);
++  }
++
++  @override
++  bool shouldRelayout(_GlassMenuLayout oldDelegate) {
++    return position != oldDelegate.position ||
++        textDirection != oldDelegate.textDirection ||
++        padding != oldDelegate.padding ||
++        !setEquals(avoidBounds, oldDelegate.avoidBounds);
++  }
++}
+diff --git a/lib/common/widgets/liquid_glass/liquid_glass.dart b/lib/common/widgets/liquid_glass/liquid_glass.dart
+new file mode 100644
+index 0000000..10bf258
+--- /dev/null
++++ b/lib/common/widgets/liquid_glass/liquid_glass.dart
+@@ -0,0 +1,4 @@
++export 'glass_base.dart';
++export 'glass_bottom_sheet.dart';
++export 'glass_dialog.dart';
++export 'glass_menu.dart';
+diff --git a/lib/common/widgets/video_popup_menu.dart b/lib/common/widgets/video_popup_menu.dart
+index b423a4e..880bc8a 100644
+--- a/lib/common/widgets/video_popup_menu.dart
++++ b/lib/common/widgets/video_popup_menu.dart
+@@ -15,6 +15,7 @@ import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
+ import 'package:get/get.dart';
+ import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
+ import 'package:material_ui/material_ui.dart';
++import 'package:PiliPlus/common/widgets/liquid_glass/liquid_glass.dart';
+ 
+ class _VideoCustomAction {
+   final String title;
+@@ -39,7 +40,7 @@ class VideoPopupMenu extends StatelessWidget {
+ 
+   @override
+   Widget build(BuildContext context) {
+-    return PopupMenuButton(
++    return GlassPopupMenuButton(
+       padding: EdgeInsets.zero,
+       icon: Icon(
+         Icons.more_vert_outlined,
+@@ -74,7 +75,7 @@ class VideoPopupMenu extends StatelessWidget {
+                         if (res != null && context.mounted) {
+                           showDialog(
+                             context: context,
+-                            builder: (context) => Dialog(
++                            builder: (context) => GlassDialog(
+                               child: Padding(
+                                 padding: const .symmetric(vertical: 14),
+                                 child: AiConclusionPanel.buildContent(
+@@ -147,7 +148,7 @@ class VideoPopupMenu extends StatelessWidget {
+                         showDialog(
+                           context: context,
+                           builder: (context) {
+-                            return SimpleDialog(
++                            return GlassSimpleDialog(
+                               contentPadding: const .fromLTRB(24, 16, 24, 24),
+                               children: [
+                                 if (tp.dislikeReasons != null) ...[
+@@ -204,7 +205,7 @@ class VideoPopupMenu extends StatelessWidget {
+                       } else {
+                         showDialog(
+                           context: context,
+-                          builder: (context) => SimpleDialog(
++                          builder: (context) => GlassSimpleDialog(
+                             contentPadding: const .all(24),
+                             children: [
+                               const Center(child: Text("web端暂不支持精细选择")),
+@@ -267,7 +268,7 @@ class VideoPopupMenu extends StatelessWidget {
+                     () => showDialog(
+                       context: context,
+                       builder: (context) {
+-                        return AlertDialog(
++                        return GlassAlertDialog(
+                           title: const Text('提示'),
+                           content: Text(
+                             '确定拉黑:${videoItem.owner.name}(${videoItem.owner.mid})?'
+diff --git a/lib/main.dart b/lib/main.dart
+index 8ec2ade..cc35fc1 100644
+--- a/lib/main.dart
++++ b/lib/main.dart
+@@ -4,6 +4,7 @@ import 'package:PiliPlus/build_config.dart';
+ import 'package:PiliPlus/common/constants.dart';
+ import 'package:PiliPlus/common/widgets/back_detector.dart';
+ import 'package:PiliPlus/common/widgets/custom_toast.dart';
++import 'package:PiliPlus/common/widgets/liquid_glass/liquid_glass.dart';
+ import 'package:PiliPlus/common/widgets/route_aware_mixin.dart';
+ import 'package:PiliPlus/common/widgets/scale_app.dart';
+ import 'package:PiliPlus/common/widgets/scroll_behavior.dart';
+@@ -43,6 +44,7 @@ import 'package:flutter_displaymode/flutter_displaymode.dart';
+ import 'package:flutter_inappwebview/flutter_inappwebview.dart';
+ import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
+ import 'package:get/get.dart';
++import 'package:liquid_glass_shader/liquid_glass_shader.dart';
+ import 'package:material_ui/material_ui.dart';
+ import 'package:media_kit/media_kit.dart';
+ import 'package:path/path.dart' as path;
+@@ -356,6 +358,12 @@ class MyApp extends StatelessWidget {
+         child: child,
+       );
+     }
++    if (liquidGlassEnabled) {
++      child = GlassScope(
++        theme: glassThemeOf(context),
++        child: child,
++      );
++    }
+     tmpPadding = null;
+     return child;
+   }
+diff --git a/lib/models_new/download/bili_download_entry_info.dart b/lib/models_new/download/bili_download_entry_info.dart
+index ff3c15c..72e9657 100644
+--- a/lib/models_new/download/bili_download_entry_info.dart
++++ b/lib/models_new/download/bili_download_entry_info.dart
+@@ -15,6 +15,7 @@ import 'package:PiliPlus/utils/platform_utils.dart';
+ import 'package:PiliPlus/utils/utils.dart';
+ import 'package:get/route_manager.dart';
+ import 'package:material_ui/material_ui.dart';
++import 'package:PiliPlus/common/widgets/liquid_glass/liquid_glass.dart';
+ 
+ int downloadEntrySort(BiliDownloadEntryInfo a, BiliDownloadEntryInfo b) {
+   return a.sortKey.compareTo(b.sortKey);
+@@ -131,7 +132,7 @@ class BiliDownloadEntryInfo with MultiSelectData {
+   Widget moreBtn(ColorScheme colorScheme) => SizedBox(
+     width: 29,
+     height: 29,
+-    child: PopupMenuButton(
++    child: GlassPopupMenuButton(
+       padding: EdgeInsets.zero,
+       position: PopupMenuPosition.under,
+       icon: Icon(
+diff --git a/lib/pages/about/view.dart b/lib/pages/about/view.dart
+index aa8755e..5101ec7 100644
+--- a/lib/pages/about/view.dart
++++ b/lib/pages/about/view.dart
+@@ -28,6 +28,7 @@ import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
+ import 'package:get/get.dart';
+ import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
+ import 'package:material_ui/material_ui.dart' hide ListTile;
++import 'package:PiliPlus/common/widgets/liquid_glass/liquid_glass.dart';
+ 
+ class AboutPage extends StatefulWidget {
+   const AboutPage({super.key, this.showAppBar = true});
+@@ -67,7 +68,7 @@ class _AboutPageState extends State<AboutPage> {
+ 
+   void _showDialog() => showDialog(
+     context: context,
+-    builder: (context) => AlertDialog(
++    builder: (context) => GlassAlertDialog(
+       constraints: Style.dialogFixedConstraints,
+       content: TextField(
+         autofocus: true,
+@@ -271,7 +272,7 @@ Commit Hash: ${BuildConfig.commitHash}''',
+                   onTap: () => showDialog(
+                     context: context,
+                     builder: (context) {
+-                      return SimpleDialog(
++                      return GlassSimpleDialog(
+                         clipBehavior: Clip.hardEdge,
+                         title: const Text('是否重置所有设置？'),
+                         children: [
+diff --git a/lib/pages/article/view.dart b/lib/pages/article/view.dart
+index d1a00cd..b875977 100644
+--- a/lib/pages/article/view.dart
++++ b/lib/pages/article/view.dart
+@@ -46,6 +46,7 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+ import 'package:get/get.dart';
+ import 'package:html/parser.dart' as parser;
+ import 'package:material_ui/material_ui.dart';
++import 'package:PiliPlus/common/widgets/liquid_glass/liquid_glass.dart';
+ 
+ class ArticlePage extends StatefulWidget {
+   const ArticlePage({super.key});
+@@ -330,7 +331,7 @@ class _ArticlePageState extends CommonDynPageState<ArticlePage>
+         onPressed: () => PageUtils.inAppWebview(controller.url),
+         icon: const Icon(Icons.open_in_browser_outlined, size: 19),
+       ),
+-      PopupMenuButton(
++      GlassPopupMenuButton(
+         icon: const Icon(Icons.more_vert, size: 19),
+         itemBuilder: (BuildContext context) => <PopupMenuEntry>[
+           PopupMenuItem(
+@@ -547,7 +548,7 @@ class _ArticlePageState extends CommonDynPageState<ArticlePage>
+       return;
+     }
+     final summary = controller.summary;
+-    showModalBottomSheet(
++    showGlassModalBottomSheet(
+       context: context,
+       useSafeArea: true,
+       isScrollControlled: true,
+diff --git a/lib/pages/article_list/view.dart b/lib/pages/article_list/view.dart
+index 719dbc3..e4b8423 100644
+--- a/lib/pages/article_list/view.dart
++++ b/lib/pages/article_list/view.dart
+@@ -17,6 +17,7 @@ import 'package:PiliPlus/utils/page_utils.dart';
+ import 'package:get/get.dart';
+ import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
+ import 'package:material_ui/material_ui.dart';
++import 'package:PiliPlus/common/widgets/liquid_glass/liquid_glass.dart';
+ 
+ class ArticleListPage extends StatefulWidget {
+   const ArticleListPage({super.key});
+@@ -197,7 +198,7 @@ class _ArticleListPageState extends State<ArticleListPage> with GridMixin {
+         ),
+       ),
+       actions: [
+-        PopupMenuButton<bool>(
++        GlassPopupMenuButton<bool>(
+           icon: _reverse
+               ? const Icon(MdiIcons.sortNumericDescending)
+               : const Icon(MdiIcons.sortNumericAscending),
+diff --git a/lib/pages/audio/online_controller.dart b/lib/pages/audio/online_controller.dart
+index 02fe122..22ea7c6 100644
+--- a/lib/pages/audio/online_controller.dart
++++ b/lib/pages/audio/online_controller.dart
+@@ -36,6 +36,7 @@ import 'package:fixnum/fixnum.dart' show Int64;
+ import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
+ import 'package:get/get.dart';
+ import 'package:material_ui/material_ui.dart';
++import 'package:PiliPlus/common/widgets/liquid_glass/liquid_glass.dart';
+ 
+ class OnlineAudioController extends GetxController
+     with
+@@ -338,7 +339,7 @@ class OnlineAudioController extends GetxController
+   void actionShareVideo(BuildContext context) {
+     showDialog(
+       context: context,
+-      builder: (_) => SimpleDialog(
++      builder: (_) => GlassSimpleDialog(
+         clipBehavior: .hardEdge,
+         contentPadding: const .symmetric(vertical: 12),
+         children: [
+@@ -389,7 +390,7 @@ class OnlineAudioController extends GetxController
+   void _onShareToDyn(BuildContext context) {
+     Get.back();
+     if (audioItem.value case DetailItem(:final arc, :final owner)) {
+-      showModalBottomSheet(
++      showGlassModalBottomSheet(
+         context: context,
+         useSafeArea: true,
+         isScrollControlled: true,
+diff --git a/lib/pages/audio/view.dart b/lib/pages/audio/view.dart
+index 247c331..59d36c3 100644
+--- a/lib/pages/audio/view.dart
++++ b/lib/pages/audio/view.dart
+@@ -54,6 +54,7 @@ import 'package:get/get.dart';
+ import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
+ import 'package:material_ui/material_ui.dart' hide DraggableScrollableSheet;
+ import 'package:path/path.dart' as path;
++import 'package:PiliPlus/common/widgets/liquid_glass/liquid_glass.dart';
+ 
+ class AudioPage extends StatefulWidget {
+   const AudioPage({super.key});
+@@ -185,7 +186,7 @@ class _AudioPageState extends State<AudioPage> {
+         if (_isOnline)
+           Builder(
+             builder: (context) {
+-              return PopupMenuButton<ListOrder>(
++              return GlassPopupMenuButton<ListOrder>(
+                 tooltip: '排序',
+                 icon: const Icon(Icons.sort, size: 22),
+                 initialValue: _onlineController.order,
+@@ -238,7 +239,7 @@ class _AudioPageState extends State<AudioPage> {
+       );
+       positon.jumpTo(adjustOffset);
+     });
+-    showModalBottomSheet(
++    showGlassModalBottomSheet(
+       context: context,
+       useSafeArea: true,
+       isScrollControlled: true,
+@@ -413,7 +414,7 @@ class _AudioPageState extends State<AudioPage> {
+       );
+       positon.jumpTo(adjustOffset);
+     });
+-    showModalBottomSheet(
++    showGlassModalBottomSheet(
+       context: context,
+       useSafeArea: true,
+       isScrollControlled: true,
+@@ -639,7 +640,7 @@ class _AudioPageState extends State<AudioPage> {
+   }
+ 
+   void _showPlaySettings() {
+-    showModalBottomSheet(
++    showGlassModalBottomSheet(
+       context: context,
+       useSafeArea: true,
+       isScrollControlled: true,
+@@ -765,7 +766,7 @@ class _AudioPageState extends State<AudioPage> {
+   }
+ 
+   void _showMore() {
+-    showModalBottomSheet(
++    showGlassModalBottomSheet(
+       context: context,
+       useSafeArea: true,
+       isScrollControlled: true,
+diff --git a/lib/pages/bubble/view.dart b/lib/pages/bubble/view.dart
+index 9f09297..41648b3 100644
+--- a/lib/pages/bubble/view.dart
++++ b/lib/pages/bubble/view.dart
+@@ -17,6 +17,7 @@ import 'package:collection/collection.dart';
+ import 'package:get/get.dart';
+ import 'package:material_ui/material_ui.dart'
+     hide ListTile, SliverGridDelegateWithMaxCrossAxisExtent;
++import 'package:PiliPlus/common/widgets/liquid_glass/liquid_glass.dart';
+ 
+ class BubblePage extends StatefulWidget {
+   const BubblePage({super.key, this.categoryId});
+@@ -89,7 +90,7 @@ class _BubblePageState extends State<BubblePage>
+                   tooltip: '排序',
+                   onPressed: () => showDialog(
+                     context: context,
+-                    builder: (context) => SimpleDialog(
++                    builder: (context) => GlassSimpleDialog(
+                       clipBehavior: .hardEdge,
+                       contentPadding: const .symmetric(vertical: 12),
+                       children: sortInfo.sortItems!.map(
+diff --git a/lib/pages/common/page_order/page_order_btn_mixin.dart b/lib/pages/common/page_order/page_order_btn_mixin.dart
+index 1fe8796..3ee8229 100644
+--- a/lib/pages/common/page_order/page_order_btn_mixin.dart
++++ b/lib/pages/common/page_order/page_order_btn_mixin.dart
+@@ -1,12 +1,13 @@
+ import 'package:PiliPlus/pages/common/page_order/page_order_mixin.dart';
+ import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
+ import 'package:material_ui/material_ui.dart';
++import 'package:PiliPlus/common/widgets/liquid_glass/liquid_glass.dart';
+ 
+ mixin PageOrderBtnMixin<S extends StatefulWidget, R, T> on State<S> {
+   PageOrderMixin<R, T> get controller;
+ 
+   Widget get pageOrderBtn => Builder(
+-    builder: (context) => PopupMenuButton<bool>(
++    builder: (context) => GlassPopupMenuButton<bool>(
+       icon: controller.pageDesc
+           ? const Icon(MdiIcons.sortNumericDescending)
+           : const Icon(MdiIcons.sortNumericAscending),
+diff --git a/lib/pages/danmaku_block/view.dart b/lib/pages/danmaku_block/view.dart
+index 3ec1581..fcc0196 100644
+--- a/lib/pages/danmaku_block/view.dart
++++ b/lib/pages/danmaku_block/view.dart
+@@ -17,6 +17,7 @@ import 'package:flutter/services.dart';
+ import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
+ import 'package:get/get.dart';
+ import 'package:material_ui/material_ui.dart';
++import 'package:PiliPlus/common/widgets/liquid_glass/liquid_glass.dart';
+ 
+ class DanmakuBlockPage extends StatefulWidget {
+   const DanmakuBlockPage({super.key});
+@@ -167,7 +168,7 @@ class _DanmakuBlockPageState extends State<DanmakuBlockPage> {
+     final isUid = type == DmBlockType.uid;
+     showDialog(
+       context: context,
+-      builder: (context) => AlertDialog(
++      builder: (context) => GlassAlertDialog(
+         title: Text('${itemId != null ? "编辑" : "添加新的"}${type.label}规则'),
+         content: Column(
+           mainAxisSize: MainAxisSize.min,
+diff --git a/lib/pages/download/detail/widgets/item.dart b/lib/pages/download/detail/widgets/item.dart
+index 4009398..22e9589 100644
+--- a/lib/pages/download/detail/widgets/item.dart
++++ b/lib/pages/download/detail/widgets/item.dart
+@@ -24,6 +24,7 @@ import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
+ import 'package:get/get.dart';
+ import 'package:material_ui/material_ui.dart';
+ import 'package:path/path.dart' as path;
++import 'package:PiliPlus/common/widgets/liquid_glass/liquid_glass.dart';
+ 
+ class DetailItem extends StatelessWidget {
+   const DetailItem({
+@@ -53,7 +54,7 @@ class DetailItem extends StatelessWidget {
+ 
+   void showSegmentsDetail(BuildContext context) => showDialog(
+     context: context,
+-    builder: (context) => SimpleDialog(
++    builder: (context) => GlassSimpleDialog(
+       clipBehavior: .hardEdge,
+       contentPadding: const .symmetric(vertical: 10),
+       children: entry.segments!
+@@ -92,7 +93,7 @@ class DetailItem extends StatelessWidget {
+     void onLongPress() => canDel && !enableMultiSelect
+         ? showDialog(
+             context: context,
+-            builder: (context) => SimpleDialog(
++            builder: (context) => GlassSimpleDialog(
+               clipBehavior: .hardEdge,
+               contentPadding: const .symmetric(vertical: 12),
+               children: [
+diff --git a/lib/pages/download/download/widgets/page.dart b/lib/pages/download/download/widgets/page.dart
+index 3192b1f..0618e23 100644
+--- a/lib/pages/download/download/widgets/page.dart
++++ b/lib/pages/download/download/widgets/page.dart
+@@ -15,6 +15,7 @@ import 'package:PiliPlus/utils/storage.dart';
+ import 'package:get/get_core/src/get_main.dart';
+ import 'package:get/get_navigation/src/extension_navigation.dart';
+ import 'package:material_ui/material_ui.dart';
++import 'package:PiliPlus/common/widgets/liquid_glass/liquid_glass.dart';
+ 
+ class PageInfoItem<T extends MultiSelectData> extends StatelessWidget {
+   const PageInfoItem({
+@@ -52,7 +53,7 @@ class PageInfoItem<T extends MultiSelectData> extends StatelessWidget {
+         ? null
+         : showDialog(
+             context: context,
+-            builder: (context) => SimpleDialog(
++            builder: (context) => GlassSimpleDialog(
+               clipBehavior: Clip.hardEdge,
+               contentPadding: const EdgeInsets.symmetric(vertical: 12),
+               children: [
+diff --git a/lib/pages/download/download/widgets/season.dart b/lib/pages/download/download/widgets/season.dart
+index fe9eab8..2deb177 100644
+--- a/lib/pages/download/download/widgets/season.dart
++++ b/lib/pages/download/download/widgets/season.dart
+@@ -14,6 +14,7 @@ import 'package:PiliPlus/utils/storage.dart';
+ import 'package:get/get_core/src/get_main.dart';
+ import 'package:get/get_navigation/src/extension_navigation.dart';
+ import 'package:material_ui/material_ui.dart';
++import 'package:PiliPlus/common/widgets/liquid_glass/liquid_glass.dart';
+ 
+ class SeasonInfoItem extends StatelessWidget {
+   const SeasonInfoItem({
+@@ -51,7 +52,7 @@ class SeasonInfoItem extends StatelessWidget {
+         ? null
+         : showDialog(
+             context: context,
+-            builder: (context) => SimpleDialog(
++            builder: (context) => GlassSimpleDialog(
+               clipBehavior: Clip.hardEdge,
+               contentPadding: const EdgeInsets.symmetric(vertical: 12),
+               children: [
+diff --git a/lib/pages/download/download_action_mixin.dart b/lib/pages/download/download_action_mixin.dart
+index f193007..99e66ef 100644
+--- a/lib/pages/download/download_action_mixin.dart
++++ b/lib/pages/download/download_action_mixin.dart
+@@ -6,6 +6,7 @@ import 'package:PiliPlus/utils/extension/iterable_ext.dart';
+ import 'package:PiliPlus/utils/page_utils.dart';
+ import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
+ import 'package:material_ui/material_ui.dart';
++import 'package:PiliPlus/common/widgets/liquid_glass/liquid_glass.dart';
+ 
+ const kUpdateConcurrency = 10;
+ 
+@@ -142,7 +143,7 @@ mixin BaseDownloadActionMixin<
+ 
+   void _showUpdateMenu(BuildContext context) {
+     final renderBox = context.findRenderObject() as RenderBox;
+-    showMenu(
++    showGlassMenu(
+       context: context,
+       position: PageUtils.menuPosition(
+         renderBox.localToGlobal(renderBox.size.bottomLeft(.zero)),
+diff --git a/lib/pages/dynamics/widgets/action_panel.dart b/lib/pages/dynamics/widgets/action_panel.dart
+index b66d9aa..dce463d 100644
+--- a/lib/pages/dynamics/widgets/action_panel.dart
++++ b/lib/pages/dynamics/widgets/action_panel.dart
+@@ -5,6 +5,7 @@ import 'package:PiliPlus/utils/page_utils.dart';
+ import 'package:PiliPlus/utils/request_utils.dart';
+ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+ import 'package:material_ui/material_ui.dart';
++import 'package:PiliPlus/common/widgets/liquid_glass/liquid_glass.dart';
+ 
+ class ActionPanel extends StatelessWidget {
+   const ActionPanel({
+@@ -34,7 +35,7 @@ class ActionPanel extends StatelessWidget {
+           child: Builder(
+             builder: (context) {
+               return TextButton.icon(
+-                onPressed: () => showModalBottomSheet(
++                onPressed: () => showGlassModalBottomSheet(
+                   context: context,
+                   isScrollControlled: true,
+                   useSafeArea: true,
+diff --git a/lib/pages/dynamics/widgets/author_panel.dart b/lib/pages/dynamics/widgets/author_panel.dart
+index 3074185..8cfbde1 100644
+--- a/lib/pages/dynamics/widgets/author_panel.dart
++++ b/lib/pages/dynamics/widgets/author_panel.dart
+@@ -31,6 +31,7 @@ import 'package:flutter/foundation.dart' show kDebugMode;
+ import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
+ import 'package:get/get.dart';
+ import 'package:material_ui/material_ui.dart';
++import 'package:PiliPlus/common/widgets/liquid_glass/liquid_glass.dart';
+ 
+ class AuthorPanel extends StatelessWidget {
+   final DynamicItemModel item;
+@@ -199,7 +200,7 @@ class AuthorPanel extends StatelessWidget {
+ 
+     final commentType = item.basic!.commentType;
+ 
+-    showModalBottomSheet(
++    showGlassModalBottomSheet(
+       context: context,
+       useSafeArea: true,
+       isScrollControlled: true,
+@@ -376,7 +377,7 @@ class AuthorPanel extends StatelessWidget {
+                               final reply = response.upReply;
+                               final enableReply = reply.status == 1;
+ 
+-                              return SimpleDialog(
++                              return GlassSimpleDialog(
+                                 clipBehavior: .hardEdge,
+                                 contentPadding: const .symmetric(vertical: 12),
+                                 children: [
+@@ -444,7 +445,7 @@ class AuthorPanel extends StatelessWidget {
+ 
+                       showDialog(
+                         context: context,
+-                        builder: (context) => SimpleDialog(
++                        builder: (context) => GlassSimpleDialog(
+                           clipBehavior: .hardEdge,
+                           contentPadding: const .symmetric(vertical: 12),
+                           children: [
+@@ -490,7 +491,7 @@ class AuthorPanel extends StatelessWidget {
+                       Get.back();
+                       showDialog(
+                         context: context,
+-                        builder: (context) => AlertDialog(
++                        builder: (context) => GlassAlertDialog(
+                           title: const Text('确定删除该动态?'),
+                           actions: [
+                             TextButton(
+diff --git a/lib/pages/dynamics/widgets/content_panel.dart b/lib/pages/dynamics/widgets/content_panel.dart
+index 57edae1..5480a8e 100644
+--- a/lib/pages/dynamics/widgets/content_panel.dart
++++ b/lib/pages/dynamics/widgets/content_panel.dart
+@@ -12,6 +12,7 @@ import 'package:PiliPlus/utils/page_utils.dart';
+ import 'package:collection/collection.dart' show IterableExtension;
+ import 'package:get/get.dart';
+ import 'package:material_ui/material_ui.dart';
++import 'package:PiliPlus/common/widgets/liquid_glass/liquid_glass.dart';
+ 
+ part 'package:PiliPlus/common/widgets/context_menu/dyn_menu_helper.dart';
+ 
+diff --git a/lib/pages/dynamics/widgets/vote.dart b/lib/pages/dynamics/widgets/vote.dart
+index de1b021..d0e6750 100644
+--- a/lib/pages/dynamics/widgets/vote.dart
++++ b/lib/pages/dynamics/widgets/vote.dart
+@@ -22,6 +22,7 @@ import 'package:PiliPlus/utils/platform_utils.dart';
+ import 'package:collection/collection.dart';
+ import 'package:get/get.dart';
+ import 'package:material_ui/material_ui.dart';
++import 'package:PiliPlus/common/widgets/liquid_glass/liquid_glass.dart';
+ 
+ typedef OnVote = FutureOr<LoadingState<VoteInfo>> Function(Set<int>, bool);
+ 
+@@ -110,7 +111,7 @@ class _VotePanelState extends State<_VotePanel> {
+                     context: context,
+                     builder: (context) {
+                       final colorScheme = ColorScheme.of(context);
+-                      return SimpleDialog(
++                      return GlassSimpleDialog(
+                         clipBehavior: .hardEdge,
+                         contentPadding: const .only(bottom: 12),
+                         titlePadding: const .fromLTRB(20, 20, 20, 10),
+@@ -543,7 +544,7 @@ Future<void> showVoteDialog(
+     if (voteInfo case Success(:final response)) {
+       showDialog(
+         context: context,
+-        builder: (context) => Dialog(
++        builder: (context) => GlassDialog(
+           constraints: const BoxConstraints(),
+           child: Padding(
+             padding: const .all(24),
+diff --git a/lib/pages/dynamics_create/view.dart b/lib/pages/dynamics_create/view.dart
+index d8ac318..c8d1140 100644
+--- a/lib/pages/dynamics_create/view.dart
++++ b/lib/pages/dynamics_create/view.dart
+@@ -35,6 +35,7 @@ import 'package:flutter/services.dart' show LengthLimitingTextInputFormatter;
+ import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
+ import 'package:get/get.dart';
+ import 'package:material_ui/material_ui.dart' hide showTimePicker;
++import 'package:PiliPlus/common/widgets/liquid_glass/liquid_glass.dart';
+ 
+ class CreateDynPanel extends CommonRichTextPubPage {
+   const CreateDynPanel({
+@@ -72,7 +73,7 @@ class CreateDynPanel extends CommonRichTextPubPage {
+     Pair<int, String>? topic,
+     ({Object dynId, Object? repostDynId})? editConfig,
+     VoidCallback? onSuccess,
+-  }) => showModalBottomSheet(
++  }) => showGlassModalBottomSheet(
+     context: context,
+     useSafeArea: true,
+     isScrollControlled: true,
+@@ -377,7 +378,7 @@ class _CreateDynPanelState extends CommonRichTextPubPageState<CreateDynPanel> {
+     final color = _isPrivate.value
+         ? theme.colorScheme.error
+         : theme.colorScheme.secondary;
+-    return PopupMenuButton<bool>(
++    return GlassPopupMenuButton<bool>(
+       requestFocus: false,
+       initialValue: _isPrivate.value,
+       onSelected: _isPrivate.call,
+@@ -433,7 +434,7 @@ class _CreateDynPanelState extends CommonRichTextPubPageState<CreateDynPanel> {
+     final color = _replyOption.value == ReplyOptionType.close
+         ? theme.colorScheme.error
+         : theme.colorScheme.secondary;
+-    return PopupMenuButton<ReplyOptionType>(
++    return GlassPopupMenuButton<ReplyOptionType>(
+       requestFocus: false,
+       initialValue: _replyOption.value,
+       onSelected: (item) => _replyOption.value = item,
+diff --git a/lib/pages/dynamics_create_reserve/view.dart b/lib/pages/dynamics_create_reserve/view.dart
+index 6f0a759..40edc94 100644
+--- a/lib/pages/dynamics_create_reserve/view.dart
++++ b/lib/pages/dynamics_create_reserve/view.dart
+@@ -9,6 +9,7 @@ import 'package:flutter/services.dart'
+ import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
+ import 'package:get/get.dart';
+ import 'package:material_ui/material_ui.dart' hide showTimePicker;
++import 'package:PiliPlus/common/widgets/liquid_glass/liquid_glass.dart';
+ 
+ class CreateReservePage extends StatefulWidget {
+   const CreateReservePage({super.key, this.sid});
+@@ -65,7 +66,7 @@ class _CreateReservePageState extends State<CreateReservePage> {
+                       child: Text('类型', style: _leadingStyle),
+                     ),
+                     Obx(
+-                      () => PopupMenuButton(
++                      () => GlassPopupMenuButton(
+                         requestFocus: false,
+                         initialValue: _controller.subType.value,
+                         onSelected: _controller.subType.call,
+diff --git a/lib/pages/dynamics_create_vote/view.dart b/lib/pages/dynamics_create_vote/view.dart
+index d9bf440..97064ee 100644
+--- a/lib/pages/dynamics_create_vote/view.dart
++++ b/lib/pages/dynamics_create_vote/view.dart
+@@ -17,6 +17,7 @@ import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
+ import 'package:get/get.dart';
+ import 'package:image_picker/image_picker.dart';
+ import 'package:material_ui/material_ui.dart' hide showTimePicker;
++import 'package:PiliPlus/common/widgets/liquid_glass/liquid_glass.dart';
+ 
+ class CreateVotePage extends StatefulWidget {
+   const CreateVotePage({super.key, this.voteId});
+@@ -192,7 +193,7 @@ class _CreateVotePageState extends State<CreateVotePage> {
+                       return Listener(
+                         onPointerDown: (_) =>
+                             FocusManager.instance.primaryFocus?.unfocus(),
+-                        child: PopupMenuButton<int>(
++                        child: GlassPopupMenuButton<int>(
+                           initialValue: choiceCnt,
+                           requestFocus: false,
+                           onSelected: _controller.choiceCnt.call,
+diff --git a/lib/pages/dynamics_detail/view.dart b/lib/pages/dynamics_detail/view.dart
+index b4f3050..824a239 100644
+--- a/lib/pages/dynamics_detail/view.dart
++++ b/lib/pages/dynamics_detail/view.dart
+@@ -45,6 +45,7 @@ import 'package:flutter/foundation.dart' show kDebugMode;
+ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+ import 'package:get/get.dart';
+ import 'package:material_ui/material_ui.dart';
++import 'package:PiliPlus/common/widgets/liquid_glass/liquid_glass.dart';
+ 
+ class DynamicDetailPage extends StatefulWidget {
+   const DynamicDetailPage({super.key});
+@@ -540,7 +541,7 @@ class _DynamicDetailPageState extends CommonDynPageMultiState<DynamicDetailPage>
+                               icon: FontAwesomeIcons.shareFromSquare,
+                               text: '转发',
+                               stat: forward,
+-                              onPressed: (_) => showModalBottomSheet(
++                              onPressed: (_) => showGlassModalBottomSheet(
+                                 context: context,
+                                 useSafeArea: true,
+                                 isScrollControlled: true,
+diff --git a/lib/pages/dynamics_mention/view.dart b/lib/pages/dynamics_mention/view.dart
+index 14603aa..dc637e4 100644
+--- a/lib/pages/dynamics_mention/view.dart
++++ b/lib/pages/dynamics_mention/view.dart
+@@ -16,6 +16,7 @@ import 'package:PiliPlus/utils/extension/iterable_ext.dart';
+ import 'package:PiliPlus/utils/extension/scroll_controller_ext.dart';
+ import 'package:get/get.dart';
+ import 'package:material_ui/material_ui.dart';
++import 'package:PiliPlus/common/widgets/liquid_glass/liquid_glass.dart';
+ 
+ class DynMentionPanel extends StatefulWidget {
+   const DynMentionPanel({
+@@ -35,7 +36,7 @@ class DynMentionPanel extends StatefulWidget {
+     ValueChanged<double>? onCachePos,
+     MentionItem? top,
+   }) {
+-    return showModalBottomSheet(
++    return showGlassModalBottomSheet(
+       context: Get.context!,
+       useSafeArea: true,
+       isScrollControlled: true,
+diff --git a/lib/pages/dynamics_select_topic/view.dart b/lib/pages/dynamics_select_topic/view.dart
+index 3680c0b..7bda9b4 100644
+--- a/lib/pages/dynamics_select_topic/view.dart
++++ b/lib/pages/dynamics_select_topic/view.dart
+@@ -11,6 +11,7 @@ import 'package:PiliPlus/pages/search/controller.dart' show DebounceStreamState;
+ import 'package:PiliPlus/utils/extension/scroll_controller_ext.dart';
+ import 'package:get/get.dart';
+ import 'package:material_ui/material_ui.dart';
++import 'package:PiliPlus/common/widgets/liquid_glass/liquid_glass.dart';
+ 
+ class SelectTopicPanel extends StatefulWidget {
+   const SelectTopicPanel({
+@@ -27,7 +28,7 @@ class SelectTopicPanel extends StatefulWidget {
+     double offset = 0,
+     ValueChanged<double>? onCachePos,
+   }) {
+-    return showModalBottomSheet<TopicItem?>(
++    return showGlassModalBottomSheet<TopicItem?>(
+       context: Get.context!,
+       useSafeArea: true,
+       isScrollControlled: true,
+diff --git a/lib/pages/dynamics_topic/view.dart b/lib/pages/dynamics_topic/view.dart
+index b604fde..ff39ec5 100644
+--- a/lib/pages/dynamics_topic/view.dart
++++ b/lib/pages/dynamics_topic/view.dart
+@@ -36,6 +36,7 @@ import 'package:get/get.dart';
+ import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
+ import 'package:material_ui/material_ui.dart';
+ import 'package:piliplus_share/resize_image/image.dart';
++import 'package:PiliPlus/common/widgets/liquid_glass/liquid_glass.dart';
+ 
+ class DynTopicPage extends StatefulWidget {
+   const DynTopicPage({super.key});
+@@ -346,7 +347,7 @@ class _DynTopicPageState extends State<DynTopicPage>
+             // https://www.bilibili.com/v/topic/detail?topic_id=${_controller.topicId}
+             icon: const Icon(MdiIcons.share),
+           ),
+-          PopupMenuButton(
++          GlassPopupMenuButton(
+             itemBuilder: (context) => [
+               PopupMenuItem(
+                 onTap: _controller.onFav,
+diff --git a/lib/pages/fans_medal/medal_setting_mixin.dart b/lib/pages/fans_medal/medal_setting_mixin.dart
+index 4441c81..ace72ba 100644
+--- a/lib/pages/fans_medal/medal_setting_mixin.dart
++++ b/lib/pages/fans_medal/medal_setting_mixin.dart
+@@ -2,6 +2,7 @@ import 'package:PiliPlus/models_new/live/live_config_plugs/data.dart';
+ import 'package:PiliPlus/pages/fans_medal/controller.dart';
+ import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
+ import 'package:material_ui/material_ui.dart';
++import 'package:PiliPlus/common/widgets/liquid_glass/liquid_glass.dart';
+ 
+ mixin MedalSettingMixin<T extends StatefulWidget> on State<T> {
+   FansMedalController get medalController;
+@@ -24,7 +25,7 @@ mixin MedalSettingMixin<T extends StatefulWidget> on State<T> {
+               }
+             });
+ 
+-        final child = SimpleDialog(
++        final child = GlassSimpleDialog(
+           clipBehavior: .hardEdge,
+           title: const Text('展示设置'),
+           children: [
+diff --git a/lib/pages/fans_medal/view.dart b/lib/pages/fans_medal/view.dart
+index e793231..3481b9e 100644
+--- a/lib/pages/fans_medal/view.dart
++++ b/lib/pages/fans_medal/view.dart
+@@ -13,6 +13,7 @@ import 'package:PiliPlus/utils/extension/theme_ext.dart';
+ import 'package:PiliPlus/utils/num_utils.dart';
+ import 'package:get/get.dart';
+ import 'package:material_ui/material_ui.dart';
++import 'package:PiliPlus/common/widgets/liquid_glass/liquid_glass.dart';
+ 
+ const _kMedalAlign = Alignment(-0.7, 0);
+ const _kBtnBorderRadius = BorderRadius.all(.circular(4));
+@@ -281,7 +282,7 @@ class _FansMedalPageState extends State<FansMedalPage> with MedalSettingMixin {
+           color: colorScheme.onSurfaceVariant,
+         );
+         final color = checked ? colorScheme.primary : colorScheme.outline;
+-        return AlertDialog(
++        return GlassAlertDialog(
+           title: const Text('删除粉丝勋章须知'),
+           content: Column(
+             spacing: 10,
+diff --git a/lib/pages/fav_create/view.dart b/lib/pages/fav_create/view.dart
+index 7e024c5..96b85d3 100644
+--- a/lib/pages/fav_create/view.dart
++++ b/lib/pages/fav_create/view.dart
+@@ -20,6 +20,7 @@ import 'package:get/get.dart';
+ import 'package:image_cropper/image_cropper.dart';
+ import 'package:image_picker/image_picker.dart';
+ import 'package:material_ui/material_ui.dart';
++import 'package:PiliPlus/common/widgets/liquid_glass/liquid_glass.dart';
+ 
+ class CreateFavPage extends StatefulWidget {
+   const CreateFavPage({super.key});
+@@ -190,7 +191,7 @@ class _CreateFavPageState extends State<CreateFavPage> {
+     if (_cover?.isNotEmpty == true) {
+       showDialog(
+         context: context,
+-        builder: (_) => SimpleDialog(
++        builder: (_) => GlassSimpleDialog(
+           clipBehavior: Clip.hardEdge,
+           contentPadding: const .symmetric(vertical: 12),
+           children: [
+diff --git a/lib/pages/fav_detail/view.dart b/lib/pages/fav_detail/view.dart
+index 08860b0..2e6b7b5 100644
+--- a/lib/pages/fav_detail/view.dart
++++ b/lib/pages/fav_detail/view.dart
+@@ -25,6 +25,7 @@ import 'package:PiliPlus/utils/utils.dart';
+ import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
+ import 'package:get/get.dart';
+ import 'package:material_ui/material_ui.dart';
++import 'package:PiliPlus/common/widgets/liquid_glass/liquid_glass.dart';
+ 
+ class FavDetailPage extends StatefulWidget {
+   const FavDetailPage({super.key});
+@@ -180,7 +181,7 @@ class _FavDetailPageState extends State<FavDetailPage>
+       pageOrderBtn,
+       Obx(
+         () {
+-          return PopupMenuButton<FavOrderType>(
++          return GlassPopupMenuButton<FavOrderType>(
+             icon: const Icon(Icons.sort),
+             initialValue: controller.order.value,
+             tooltip: '排序方式',
+@@ -199,7 +200,7 @@ class _FavDetailPageState extends State<FavDetailPage>
+         },
+       ),
+       if (controller.account.isLogin)
+-        PopupMenuButton(
++        GlassPopupMenuButton(
+           icon: const Icon(Icons.more_vert),
+           itemBuilder: (context) {
+             final isOwner = controller.isOwner;
+@@ -229,7 +230,7 @@ class _FavDetailPageState extends State<FavDetailPage>
+                 ),
+               if (BiliUtils.isPublicFav(folderInfo.attr))
+                 PopupMenuItem(
+-                  onTap: () => showModalBottomSheet(
++                  onTap: () => showGlassModalBottomSheet(
+                     context: context,
+                     isScrollControlled: true,
+                     useSafeArea: true,
+diff --git a/lib/pages/fav_detail/widget/fav_video_card.dart b/lib/pages/fav_detail/widget/fav_video_card.dart
+index 5befacc..b2a8d0f 100644
+--- a/lib/pages/fav_detail/widget/fav_video_card.dart
++++ b/lib/pages/fav_detail/widget/fav_video_card.dart
+@@ -18,6 +18,7 @@ import 'package:PiliPlus/utils/page_utils.dart';
+ import 'package:PiliPlus/utils/platform_utils.dart';
+ import 'package:get/get.dart';
+ import 'package:material_ui/material_ui.dart';
++import 'package:PiliPlus/common/widgets/liquid_glass/liquid_glass.dart';
+ 
+ // 收藏视频卡片 - 水平布局
+ class FavVideoCardH extends StatelessWidget {
+@@ -211,7 +212,7 @@ class FavVideoCardH extends StatelessWidget {
+                 iconColor: colorScheme.outline,
+                 onPressed: () => showDialog(
+                   context: context,
+-                  builder: (context) => AlertDialog(
++                  builder: (context) => GlassAlertDialog(
+                     title: const Text('提示'),
+                     content: const Text('要取消收藏吗?'),
+                     actions: [
+diff --git a/lib/pages/fav_search/view.dart b/lib/pages/fav_search/view.dart
+index 85cb90d..a051714 100644
+--- a/lib/pages/fav_search/view.dart
++++ b/lib/pages/fav_search/view.dart
+@@ -10,6 +10,7 @@ import 'package:PiliPlus/utils/request_utils.dart';
+ import 'package:PiliPlus/utils/utils.dart';
+ import 'package:get/get.dart';
+ import 'package:material_ui/material_ui.dart';
++import 'package:PiliPlus/common/widgets/liquid_glass/liquid_glass.dart';
+ 
+ class FavSearchPage extends StatefulWidget {
+   const FavSearchPage({super.key});
+@@ -64,7 +65,7 @@ class _FavSearchPageState
+   List<Widget>? get extraActions => [
+     Obx(
+       () {
+-        return PopupMenuButton<FavOrderType>(
++        return GlassPopupMenuButton<FavOrderType>(
+           icon: const Icon(Icons.sort),
+           requestFocus: false,
+           initialValue: controller.order.value,
+diff --git a/lib/pages/follow/view.dart b/lib/pages/follow/view.dart
+index 8c09c9e..8c46296 100644
+--- a/lib/pages/follow/view.dart
++++ b/lib/pages/follow/view.dart
+@@ -19,6 +19,7 @@ import 'package:PiliPlus/utils/utils.dart';
+ import 'package:flutter/services.dart' show LengthLimitingTextInputFormatter;
+ import 'package:get/get.dart';
+ import 'package:material_ui/material_ui.dart';
++import 'package:PiliPlus/common/widgets/liquid_glass/liquid_glass.dart';
+ 
+ class FollowPage extends StatefulWidget {
+   const FollowPage({super.key});
+@@ -126,7 +127,7 @@ class _FollowPageState extends State<FollowPage>
+               icon: const Icon(Icons.search_outlined),
+               tooltip: '搜索',
+             ),
+-            PopupMenuButton(
++            GlassPopupMenuButton(
+               icon: const Icon(Icons.more_vert),
+               itemBuilder: (context) => [
+                 PopupMenuItem(
+@@ -226,7 +227,7 @@ class _FollowPageState extends State<FollowPage>
+   void _onHandleTag(int index, MemberTagItemModel item) {
+     showDialog(
+       context: context,
+-      builder: (context) => SimpleDialog(
++      builder: (context) => GlassSimpleDialog(
+         clipBehavior: Clip.hardEdge,
+         contentPadding: const EdgeInsets.symmetric(vertical: 12),
+         children: [
+diff --git a/lib/pages/history/base_controller.dart b/lib/pages/history/base_controller.dart
+index fcc4f65..141b541 100644
+--- a/lib/pages/history/base_controller.dart
++++ b/lib/pages/history/base_controller.dart
+@@ -5,6 +5,7 @@ import 'package:PiliPlus/utils/storage_key.dart';
+ import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
+ import 'package:get/get.dart';
+ import 'package:material_ui/material_ui.dart';
++import 'package:PiliPlus/common/widgets/liquid_glass/liquid_glass.dart';
+ 
+ class HistoryBaseController extends GetxController {
+   RxBool pauseStatus = false.obs;
+@@ -18,7 +19,7 @@ class HistoryBaseController extends GetxController {
+   void onClearHistory(BuildContext context, VoidCallback onSuccess) {
+     showDialog(
+       context: context,
+-      builder: (context) => AlertDialog(
++      builder: (context) => GlassAlertDialog(
+         title: const Text('提示'),
+         content: const Text('啊叻？你要清空历史记录功能吗？'),
+         actions: [
+@@ -54,7 +55,7 @@ class HistoryBaseController extends GetxController {
+     final pauseStatus = !this.pauseStatus.value;
+     showDialog(
+       context: context,
+-      builder: (context) => AlertDialog(
++      builder: (context) => GlassAlertDialog(
+         title: const Text('提示'),
+         content: Text(pauseStatus ? '啊叻？你要暂停历史记录功能吗？' : '啊叻？要恢复历史记录功能吗？'),
+         actions: [
+diff --git a/lib/pages/history/view.dart b/lib/pages/history/view.dart
+index a454c12..493d6bc 100644
+--- a/lib/pages/history/view.dart
++++ b/lib/pages/history/view.dart
+@@ -18,6 +18,7 @@ import 'package:PiliPlus/utils/extension/scroll_controller_ext.dart';
+ import 'package:PiliPlus/utils/grid.dart';
+ import 'package:get/get.dart';
+ import 'package:material_ui/material_ui.dart';
++import 'package:PiliPlus/common/widgets/liquid_glass/liquid_glass.dart';
+ 
+ class HistoryPage extends StatefulWidget {
+   const HistoryPage({super.key, this.type});
+@@ -161,7 +162,7 @@ class _HistoryPageState extends State<HistoryPage>
+         onPressed: () => Get.toNamed('/historySearch'),
+         icon: const Icon(Icons.search_outlined),
+       ),
+-      PopupMenuButton(
++      GlassPopupMenuButton(
+         itemBuilder: (_) => [
+           PopupMenuItem(
+             onTap: () => _historyController.baseCtr.onPauseHistory(context),
+diff --git a/lib/pages/history/widgets/item.dart b/lib/pages/history/widgets/item.dart
+index 85958f8..98c9a07 100644
+--- a/lib/pages/history/widgets/item.dart
++++ b/lib/pages/history/widgets/item.dart
+@@ -15,6 +15,7 @@ import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
+ import 'package:get/get.dart';
+ import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
+ import 'package:material_ui/material_ui.dart';
++import 'package:PiliPlus/common/widgets/liquid_glass/liquid_glass.dart';
+ 
+ class HistoryItem extends StatelessWidget {
+   final HistoryItemModel item;
+@@ -91,7 +92,7 @@ class HistoryItem extends StatelessWidget {
+               bottom: 0,
+               width: 29,
+               height: 29,
+-              child: PopupMenuButton(
++              child: GlassPopupMenuButton(
+                 padding: EdgeInsets.zero,
+                 tooltip: '功能菜单',
+                 icon: Icon(
+diff --git a/lib/pages/home/view.dart b/lib/pages/home/view.dart
+index 70ffbc9..e2e68e6 100644
+--- a/lib/pages/home/view.dart
++++ b/lib/pages/home/view.dart
+@@ -1,6 +1,7 @@
+ import 'package:PiliPlus/common/style.dart';
+ import 'package:PiliPlus/common/widgets/custom_height_widget.dart';
+ import 'package:PiliPlus/common/widgets/image/network_img_layer.dart';
++import 'package:PiliPlus/common/widgets/liquid_glass/liquid_glass.dart';
+ import 'package:PiliPlus/common/widgets/scroll_physics.dart' show tabBarView;
+ import 'package:PiliPlus/pages/common/common_page.dart';
+ import 'package:PiliPlus/pages/home/controller.dart';
+@@ -147,41 +148,53 @@ class _HomePageState extends CommonPageState<HomePage>
+     return Expanded(
+       child: SizedBox(
+         height: 44,
+-        child: Material(
++        child: PiliGlass(
+           borderRadius: borderRadius,
+-          color: _colorScheme.onSecondaryContainer.withValues(alpha: 0.05),
+-          child: InkWell(
+-            borderRadius: borderRadius,
+-            splashColor: _colorScheme.primaryContainer.withValues(
+-              alpha: 0.3,
+-            ),
+-            onTap: () => Get.toNamed(
+-              '/search',
+-              parameters: _homeController.enableSearchWord
+-                  ? {'hintText': _homeController.defaultSearch.value}
+-                  : null,
++          shadows: const [
++            BoxShadow(
++              color: Color(0x1F000000),
++              blurRadius: 18,
++              offset: Offset(0, 5),
+             ),
+-            child: Row(
+-              children: [
+-                const SizedBox(width: 14),
+-                Icon(
+-                  Icons.search_outlined,
+-                  color: _colorScheme.onSecondaryContainer,
+-                  semanticLabel: '搜索',
+-                ),
+-                const SizedBox(width: 10),
+-                Expanded(
+-                  child: Obx(
+-                    () => Text(
+-                      _homeController.defaultSearch.value,
+-                      maxLines: 1,
+-                      overflow: TextOverflow.ellipsis,
+-                      style: TextStyle(color: _colorScheme.outline),
++          ],
++          child: Material(
++            borderRadius: borderRadius,
++            color: liquidGlassEnabled
++                ? Colors.transparent
++                : _colorScheme.onSecondaryContainer.withValues(alpha: 0.05),
++            child: InkWell(
++              borderRadius: borderRadius,
++              splashColor: _colorScheme.primaryContainer.withValues(
++                alpha: 0.3,
++              ),
++              onTap: () => Get.toNamed(
++                '/search',
++                parameters: _homeController.enableSearchWord
++                    ? {'hintText': _homeController.defaultSearch.value}
++                    : null,
++              ),
++              child: Row(
++                children: [
++                  const SizedBox(width: 14),
++                  Icon(
++                    Icons.search_outlined,
++                    color: _colorScheme.onSecondaryContainer,
++                    semanticLabel: '搜索',
++                  ),
++                  const SizedBox(width: 10),
++                  Expanded(
++                    child: Obx(
++                      () => Text(
++                        _homeController.defaultSearch.value,
++                        maxLines: 1,
++                        overflow: TextOverflow.ellipsis,
++                        style: TextStyle(color: _colorScheme.outline),
++                      ),
+                     ),
+                   ),
+-                ),
+-                const SizedBox(width: 5),
+-              ],
++                  const SizedBox(width: 5),
++                ],
++              ),
+             ),
+           ),
+         ),
+diff --git a/lib/pages/later/controller.dart b/lib/pages/later/controller.dart
+index 8b7befd..20e60d6 100644
+--- a/lib/pages/later/controller.dart
++++ b/lib/pages/later/controller.dart
+@@ -16,6 +16,7 @@ import 'package:PiliPlus/utils/page_utils.dart';
+ import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
+ import 'package:get/get.dart';
+ import 'package:material_ui/material_ui.dart';
++import 'package:PiliPlus/common/widgets/liquid_glass/liquid_glass.dart';
+ 
+ mixin BaseLaterController
+     on
+@@ -49,7 +50,7 @@ mixin BaseLaterController
+   void toViewDel(BuildContext context, int index, int aid) {
+     showDialog(
+       context: context,
+-      builder: (context) => AlertDialog(
++      builder: (context) => GlassAlertDialog(
+         title: const Text('提示'),
+         content: const Text('即将移除该视频，确定是否移除'),
+         actions: [
+diff --git a/lib/pages/later/view.dart b/lib/pages/later/view.dart
+index f14e1bf..4b5108b 100644
+--- a/lib/pages/later/view.dart
++++ b/lib/pages/later/view.dart
+@@ -16,6 +16,7 @@ import 'package:PiliPlus/utils/request_utils.dart';
+ import 'package:get/get.dart';
+ import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
+ import 'package:material_ui/material_ui.dart';
++import 'package:PiliPlus/common/widgets/liquid_glass/liquid_glass.dart';
+ 
+ class LaterPage extends StatefulWidget {
+   const LaterPage({super.key});
+@@ -188,7 +189,7 @@ class _LaterPageState extends State<LaterPage>
+             key: _sortKey,
+             builder: (context) {
+               final value = currCtr().asc.value;
+-              return PopupMenuButton(
++              return GlassPopupMenuButton(
+                 initialValue: value,
+                 tooltip: '排序',
+                 onSelected: (value) => currCtr()
+@@ -233,7 +234,7 @@ class _LaterPageState extends State<LaterPage>
+               );
+             },
+           ),
+-          PopupMenuButton(
++          GlassPopupMenuButton(
+             tooltip: '清空',
+             borderRadius: const .all(.circular(20)),
+             child: Padding(
+diff --git a/lib/pages/live/widgets/live_item_app.dart b/lib/pages/live/widgets/live_item_app.dart
+index b4dcb0f..f5ee087 100644
+--- a/lib/pages/live/widgets/live_item_app.dart
++++ b/lib/pages/live/widgets/live_item_app.dart
+@@ -11,6 +11,7 @@ import 'package:PiliPlus/utils/platform_utils.dart';
+ import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
+ import 'package:get/get.dart';
+ import 'package:material_ui/material_ui.dart';
++import 'package:PiliPlus/common/widgets/liquid_glass/liquid_glass.dart';
+ 
+ // 视频卡片 - 垂直布局
+ class LiveCardVApp extends StatelessWidget {
+@@ -96,7 +97,7 @@ class LiveCardVApp extends StatelessWidget {
+                 showDialog(
+                   context: context,
+                   builder: (context) {
+-                    return SimpleDialog(
++                    return GlassSimpleDialog(
+                       contentPadding: const .fromLTRB(24, 16, 24, 19),
+                       children: [
+                         for (var i in feedback) ...[
+diff --git a/lib/pages/live_area_detail/view.dart b/lib/pages/live_area_detail/view.dart
+index 2d7f984..add974b 100644
+--- a/lib/pages/live_area_detail/view.dart
++++ b/lib/pages/live_area_detail/view.dart
+@@ -14,6 +14,7 @@ import 'package:PiliPlus/pages/live_search/view.dart';
+ import 'package:get/get.dart';
+ import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
+ import 'package:material_ui/material_ui.dart';
++import 'package:PiliPlus/common/widgets/liquid_glass/liquid_glass.dart';
+ 
+ class LiveAreaDetailPage extends StatefulWidget {
+   const LiveAreaDetailPage({
+@@ -182,7 +183,7 @@ class _LiveAreaDetailPageState extends State<LiveAreaDetailPage> {
+   }
+ 
+   void _showTags(List<AreaItem> list) {
+-    showModalBottomSheet(
++    showGlassModalBottomSheet(
+       context: context,
+       useSafeArea: true,
+       isScrollControlled: true,
+diff --git a/lib/pages/live_room/controller.dart b/lib/pages/live_room/controller.dart
+index 66a0916..14c457f 100644
+--- a/lib/pages/live_room/controller.dart
++++ b/lib/pages/live_room/controller.dart
+@@ -57,6 +57,7 @@ import 'package:flutter/foundation.dart' show kDebugMode, kReleaseMode;
+ import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
+ import 'package:get/get.dart';
+ import 'package:material_ui/material_ui.dart';
++import 'package:PiliPlus/common/widgets/liquid_glass/liquid_glass.dart';
+ 
+ part 'package:PiliPlus/pages/live_room/controller_mixin/block.dart';
+ part 'package:PiliPlus/pages/live_room/controller_mixin/data.dart';
+@@ -258,7 +259,7 @@ class LiveRoomController extends GetxController
+   void _showDialog(String title) {
+     showDialog(
+       context: Get.context!,
+-      builder: (_) => AlertDialog(
++      builder: (_) => GlassAlertDialog(
+         title: Text(title),
+         actions: [
+           TextButton(
+diff --git a/lib/pages/live_room/medal/medal_mixin.dart b/lib/pages/live_room/medal/medal_mixin.dart
+index a792789..75b968a 100644
+--- a/lib/pages/live_room/medal/medal_mixin.dart
++++ b/lib/pages/live_room/medal/medal_mixin.dart
+@@ -9,6 +9,7 @@ import 'package:PiliPlus/utils/theme_utils.dart';
+ import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
+ import 'package:get/get.dart';
+ import 'package:material_ui/material_ui.dart';
++import 'package:PiliPlus/common/widgets/liquid_glass/liquid_glass.dart';
+ 
+ mixin LiveMedalMixin<T extends StatefulWidget>
+     on State<T>, MedalSettingMixin<T> {
+@@ -68,7 +69,7 @@ mixin LiveMedalMixin<T extends StatefulWidget>
+             context: context,
+             builder: (context) => Theme(
+               data: ThemeUtils.darkTheme,
+-              child: AlertDialog(
++              child: GlassAlertDialog(
+                 contentPadding: const .symmetric(vertical: 10),
+                 constraints: const BoxConstraints(
+                   minWidth: 380,
+diff --git a/lib/pages/live_room/superchat/superchat_card.dart b/lib/pages/live_room/superchat/superchat_card.dart
+index 57ffb54..3b6e9f5 100644
+--- a/lib/pages/live_room/superchat/superchat_card.dart
++++ b/lib/pages/live_room/superchat/superchat_card.dart
+@@ -18,6 +18,7 @@ import 'package:cached_network_image_ce/cached_network_image.dart';
+ import 'package:flutter/foundation.dart' show kDebugMode;
+ import 'package:get/get.dart';
+ import 'package:material_ui/material_ui.dart';
++import 'package:PiliPlus/common/widgets/liquid_glass/liquid_glass.dart';
+ 
+ part 'package:PiliPlus/common/widgets/context_menu/live_menu_helper.dart';
+ 
+@@ -117,7 +118,7 @@ class _SuperChatCardState extends State<SuperChatCard> {
+     if (flag) {
+       _cancelTimer();
+     }
+-    showMenu(
++    showGlassMenu(
+       context: context,
+       position: PageUtils.menuPosition(offset),
+       items: [
+diff --git a/lib/pages/live_room/view.dart b/lib/pages/live_room/view.dart
+index 91474bf..7a25ba3 100644
+--- a/lib/pages/live_room/view.dart
++++ b/lib/pages/live_room/view.dart
+@@ -60,6 +60,7 @@ import 'package:get/get.dart';
+ import 'package:material_ui/material_ui.dart';
+ import 'package:piliplus_share/resize_image/image.dart';
+ import 'package:screen_brightness_platform_interface/screen_brightness_platform_interface.dart';
++import 'package:PiliPlus/common/widgets/liquid_glass/liquid_glass.dart';
+ 
+ const _kBtnSize = 34.0;
+ const _kBtnIconSize = 22.0;
+@@ -481,7 +482,7 @@ class _LiveRoomPageState extends State<LiveRoomPage>
+   void _showRank() {
+     if (liveController.ruid case final ruid?) {
+       _onPushPopupRoute();
+-      showModalBottomSheet(
++      showGlassModalBottomSheet(
+         context: context,
+         useSafeArea: true,
+         clipBehavior: .hardEdge,
+@@ -569,7 +570,7 @@ class _LiveRoomPageState extends State<LiveRoomPage>
+       actions: [
+         SizedBox.square(
+           dimension: _kBtnSize,
+-          child: PopupMenuButton(
++          child: GlassPopupMenuButton(
+             padding: .zero,
+             iconColor: Colors.white,
+             icon: const Icon(Icons.more_vert, size: _kBtnIconSize),
+diff --git a/lib/pages/live_room/widgets/bottom_control.dart b/lib/pages/live_room/widgets/bottom_control.dart
+index 0069e9d..b59f9b5 100644
+--- a/lib/pages/live_room/widgets/bottom_control.dart
++++ b/lib/pages/live_room/widgets/bottom_control.dart
+@@ -13,6 +13,7 @@ import 'package:flutter/foundation.dart' show kDebugMode;
+ import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
+ import 'package:get/get.dart';
+ import 'package:material_ui/material_ui.dart';
++import 'package:PiliPlus/common/widgets/liquid_glass/liquid_glass.dart';
+ 
+ class BottomControl extends StatefulWidget {
+   const BottomControl({
+@@ -128,7 +129,7 @@ class _BottomControlState extends State<BottomControl> with HeaderMixin {
+               onTap: () => showSetDanmaku(isLive: true),
+             ),
+             Obx(
+-              () => PopupMenuButton<VideoFitType>(
++              () => GlassPopupMenuButton<VideoFitType>(
+                 tooltip: '画面比例',
+                 initialValue: plPlayerController.videoFit.value,
+                 color: Colors.black.withValues(alpha: 0.8),
+@@ -167,7 +168,7 @@ class _BottomControlState extends State<BottomControl> with HeaderMixin {
+                 if (quality == null) {
+                   return const SizedBox.shrink();
+                 }
+-                return PopupMenuButton<LiveQuality>(
++                return GlassPopupMenuButton<LiveQuality>(
+                   tooltip: '画质',
+                   padding: .zero,
+                   initialValue: quality,
+diff --git a/lib/pages/live_room/widgets/chat_panel.dart b/lib/pages/live_room/widgets/chat_panel.dart
+index 964e5ca..9d77ab2 100644
+--- a/lib/pages/live_room/widgets/chat_panel.dart
++++ b/lib/pages/live_room/widgets/chat_panel.dart
+@@ -18,6 +18,7 @@ import 'package:flutter/foundation.dart' show kDebugMode;
+ import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
+ import 'package:get/get.dart';
+ import 'package:material_ui/material_ui.dart';
++import 'package:PiliPlus/common/widgets/liquid_glass/liquid_glass.dart';
+ 
+ class LiveRoomChatPanel extends StatelessWidget {
+   const LiveRoomChatPanel({
+@@ -330,7 +331,7 @@ class LiveRoomChatPanel extends StatelessWidget {
+     if (autoScroll) {
+       liveRoomController.autoScroll = false;
+     }
+-    showMenu(
++    showGlassMenu(
+       context: context,
+       position: RelativeRect.fromLTRB(dx, dy, dx, 0),
+       items: <PopupMenuEntry<Never>>[
+diff --git a/lib/pages/live_room/widgets/header_control.dart b/lib/pages/live_room/widgets/header_control.dart
+index 20a5394..70e7723 100644
+--- a/lib/pages/live_room/widgets/header_control.dart
++++ b/lib/pages/live_room/widgets/header_control.dart
+@@ -27,6 +27,7 @@ import 'package:get/get.dart';
+ import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
+ import 'package:material_ui/material_ui.dart';
+ import 'package:media_kit/media_kit.dart' show NativePlayer;
++import 'package:PiliPlus/common/widgets/liquid_glass/liquid_glass.dart';
+ 
+ const _kBtnHeight = 30.0;
+ 
+@@ -241,7 +242,7 @@ class _LiveHeaderControlState extends State<LiveHeaderControl>
+   Widget _moreBtn(bool isFSOrPip, NativePlayer player) {
+     return SizedBox.square(
+       dimension: 30,
+-      child: PopupMenuButton(
++      child: GlassPopupMenuButton(
+         iconSize: 18,
+         padding: .zero,
+         iconColor: Colors.white,
+@@ -331,7 +332,7 @@ class _LiveHeaderControlState extends State<LiveHeaderControl>
+ 
+   void _showLiveStreamDialog() {
+     final controller = widget.liveController;
+-    showModalBottomSheet(
++    showGlassModalBottomSheet(
+       context: context,
+       useSafeArea: true,
+       isScrollControlled: true,
+diff --git a/lib/pages/login/controller.dart b/lib/pages/login/controller.dart
+index 7709126..52d7b38 100644
+--- a/lib/pages/login/controller.dart
++++ b/lib/pages/login/controller.dart
+@@ -21,6 +21,7 @@ import 'package:flutter/services.dart';
+ import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
+ import 'package:get/get.dart';
+ import 'package:material_ui/material_ui.dart';
++import 'package:PiliPlus/common/widgets/liquid_glass/liquid_glass.dart';
+ 
+ class LoginPageController extends GetxController
+     with GetSingleTickerProviderStateMixin {
+@@ -314,7 +315,7 @@ class LoginPageController extends GetxController
+         String captchaKey = '';
+         showDialog(
+           context: Get.context!,
+-          builder: (context) => AlertDialog(
++          builder: (context) => GlassAlertDialog(
+             titlePadding: const .only(left: 16, top: 18, right: 16, bottom: 12),
+             contentPadding: const .symmetric(horizontal: 16),
+             actionsPadding: const .symmetric(horizontal: 16, vertical: 12),
+@@ -709,7 +710,7 @@ class LoginPageController extends GetxController
+       context: parentContext,
+       builder: (context) {
+         final colorScheme = ColorScheme.of(context);
+-        return AlertDialog(
++        return GlassAlertDialog(
+           title: Row(
+             crossAxisAlignment: .start,
+             children: [
+diff --git a/lib/pages/login/geetest/geetest_webview_dialog.dart b/lib/pages/login/geetest/geetest_webview_dialog.dart
+index d48bc57..435cd36 100644
+--- a/lib/pages/login/geetest/geetest_webview_dialog.dart
++++ b/lib/pages/login/geetest/geetest_webview_dialog.dart
+@@ -7,6 +7,7 @@ import 'package:PiliPlus/plugin/linux_webview.dart';
+ import 'package:flutter_inappwebview/flutter_inappwebview.dart';
+ import 'package:get/get.dart';
+ import 'package:material_ui/material_ui.dart';
++import 'package:PiliPlus/common/widgets/liquid_glass/liquid_glass.dart';
+ 
+ class GeetestWebviewDialog extends StatefulWidget {
+   const GeetestWebviewDialog(this.gt, this.challenge, {super.key});
+@@ -58,7 +59,7 @@ class _GeetestWebviewDialogState extends State<GeetestWebviewDialog> {
+     final html = _buildHtml(widget.gt, widget.challenge);
+ 
+     if (Platform.isLinux) {
+-      return AlertDialog(
++      return GlassAlertDialog(
+         title: const Text('验证码'),
+         content: SizedBox(
+           width: 300,
+diff --git a/lib/pages/login/view.dart b/lib/pages/login/view.dart
+index c7cfbe9..18d5701 100644
+--- a/lib/pages/login/view.dart
++++ b/lib/pages/login/view.dart
+@@ -21,6 +21,7 @@ import 'package:get/get.dart';
+ import 'package:material_ui/material_ui.dart';
+ import 'package:pretty_qr_code/pretty_qr_code.dart';
+ import 'package:url_launcher/url_launcher.dart';
++import 'package:PiliPlus/common/widgets/liquid_glass/liquid_glass.dart';
+ 
+ class LoginPage extends StatefulWidget {
+   const LoginPage({super.key});
+@@ -285,7 +286,7 @@ class _LoginPageState extends State<LoginPage> {
+                 //https://passport.bilibili.com/passport/findPassword
+                 showDialog(
+                   context: context,
+-                  builder: (context) => SimpleDialog(
++                  builder: (context) => GlassSimpleDialog(
+                     clipBehavior: Clip.hardEdge,
+                     title: const Text('忘记密码？'),
+                     contentPadding: const .only(top: 2, bottom: 16),
+@@ -384,7 +385,7 @@ class _LoginPageState extends State<LoginPage> {
+                 const SizedBox(width: 12),
+                 Builder(
+                   builder: (context) {
+-                    return PopupMenuButton(
++                    return GlassPopupMenuButton(
+                       padding: EdgeInsets.zero,
+                       tooltip:
+                           '选择国际冠码，'
+diff --git a/lib/pages/member/controller.dart b/lib/pages/member/controller.dart
+index ffc1c9d..35ee98e 100644
+--- a/lib/pages/member/controller.dart
++++ b/lib/pages/member/controller.dart
+@@ -23,6 +23,7 @@ import 'package:extended_nested_scroll_view/extended_nested_scroll_view.dart'
+ import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
+ import 'package:get/get.dart';
+ import 'package:material_ui/material_ui.dart';
++import 'package:PiliPlus/common/widgets/liquid_glass/liquid_glass.dart';
+ 
+ class MemberController extends CommonDataController<SpaceData, SpaceData?>
+     with GetTickerProviderStateMixin {
+@@ -200,7 +201,7 @@ class MemberController extends CommonDataController<SpaceData, SpaceData?>
+     }
+     showDialog(
+       context: context,
+-      builder: (context) => AlertDialog(
++      builder: (context) => GlassAlertDialog(
+         title: const Text('提示'),
+         content: Text(relation.value != 128 ? '确定拉黑UP主?' : '从黑名单移除UP主'),
+         actions: [
+diff --git a/lib/pages/member/view.dart b/lib/pages/member/view.dart
+index d9d4434..cac8d00 100644
+--- a/lib/pages/member/view.dart
++++ b/lib/pages/member/view.dart
+@@ -51,6 +51,7 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+ import 'package:get/get.dart';
+ import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
+ import 'package:material_ui/material_ui.dart';
++import 'package:PiliPlus/common/widgets/liquid_glass/liquid_glass.dart';
+ 
+ class MemberPage extends StatefulWidget {
+   const MemberPage({super.key});
+@@ -202,7 +203,7 @@ class _MemberPageState extends State<MemberPage> {
+   }
+ 
+   void _showReserveList(List<ReservationCardItem> list) {
+-    showModalBottomSheet(
++    showGlassModalBottomSheet(
+       context: context,
+       useSafeArea: true,
+       isScrollControlled: true,
+@@ -369,7 +370,7 @@ class _MemberPageState extends State<MemberPage> {
+       ),
+       icon: const Icon(Icons.search_outlined),
+     ),
+-    PopupMenuButton(
++    GlassPopupMenuButton(
+       icon: const Icon(Icons.more_vert),
+       itemBuilder: (_) => <PopupMenuEntry>[
+         if (_userController.account.mid != _mid) ...[
+@@ -617,7 +618,7 @@ class _MemberPageState extends State<MemberPage> {
+       if (!mounted) return;
+       showDialog(
+         context: context,
+-        builder: (context) => AlertDialog(
++        builder: (context) => GlassAlertDialog(
+           title: Text(_userController.username ?? ''),
+           content: Text(_cacheFollowTime!),
+           actions: [
+diff --git a/lib/pages/member/widget/medal_wall.dart b/lib/pages/member/widget/medal_wall.dart
+index 2aea842..625935a 100644
+--- a/lib/pages/member/widget/medal_wall.dart
++++ b/lib/pages/member/widget/medal_wall.dart
+@@ -8,6 +8,7 @@ import 'package:PiliPlus/utils/extension/num_ext.dart';
+ import 'package:PiliPlus/utils/extension/theme_ext.dart';
+ import 'package:PiliPlus/utils/page_utils.dart';
+ import 'package:material_ui/material_ui.dart';
++import 'package:PiliPlus/common/widgets/liquid_glass/liquid_glass.dart';
+ 
+ class MedalWall extends StatelessWidget {
+   const MedalWall({super.key, required this.response});
+@@ -17,7 +18,7 @@ class MedalWall extends StatelessWidget {
+   @override
+   Widget build(BuildContext context) {
+     final colorScheme = ColorScheme.of(context);
+-    return AlertDialog(
++    return GlassAlertDialog(
+       clipBehavior: .hardEdge,
+       title: const Text('粉丝勋章墙'),
+       contentPadding: const .symmetric(vertical: 16),
+diff --git a/lib/pages/member_opus/view.dart b/lib/pages/member_opus/view.dart
+index 8bc287b..118dd60 100644
+--- a/lib/pages/member_opus/view.dart
++++ b/lib/pages/member_opus/view.dart
+@@ -18,6 +18,7 @@ import 'package:PiliPlus/utils/waterfall.dart';
+ import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
+ import 'package:get/get.dart';
+ import 'package:material_ui/material_ui.dart';
++import 'package:PiliPlus/common/widgets/liquid_glass/liquid_glass.dart';
+ 
+ class MemberOpus extends StatefulWidget {
+   const MemberOpus({
+@@ -92,7 +93,7 @@ class _MemberOpusState extends State<MemberOpus>
+                 child: FloatingActionButton.extended(
+                   onPressed: () => showDialog(
+                     context: context,
+-                    builder: (context) => SimpleDialog(
++                    builder: (context) => GlassSimpleDialog(
+                       clipBehavior: Clip.hardEdge,
+                       contentPadding: const EdgeInsets.symmetric(
+                         vertical: 12,
+diff --git a/lib/pages/member_profile/view.dart b/lib/pages/member_profile/view.dart
+index 98fcf6a..575bbc1 100644
+--- a/lib/pages/member_profile/view.dart
++++ b/lib/pages/member_profile/view.dart
+@@ -33,6 +33,7 @@ import 'package:image_cropper/image_cropper.dart';
+ import 'package:image_picker/image_picker.dart';
+ import 'package:material_ui/material_ui.dart';
+ import 'package:mime/mime.dart';
++import 'package:PiliPlus/common/widgets/liquid_glass/liquid_glass.dart';
+ 
+ class EditProfilePage extends StatefulWidget {
+   const EditProfilePage({super.key});
+@@ -246,7 +247,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
+   }
+ 
+   Widget _sexDialog(int current) {
+-    return SimpleDialog(
++    return GlassSimpleDialog(
+       clipBehavior: Clip.hardEdge,
+       contentPadding: const EdgeInsets.symmetric(vertical: 12),
+       children: [
+@@ -291,7 +292,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
+       context: context,
+       builder: (BuildContext context) {
+         final theme = Theme.of(context);
+-        return AlertDialog(
++        return GlassAlertDialog(
+           title: Text('修改$title'),
+           content: TextField(
+             controller: _textController,
+diff --git a/lib/pages/member_search/child/widgets/search_archive_grpc.dart b/lib/pages/member_search/child/widgets/search_archive_grpc.dart
+index 362eeed..4c6cd71 100644
+--- a/lib/pages/member_search/child/widgets/search_archive_grpc.dart
++++ b/lib/pages/member_search/child/widgets/search_archive_grpc.dart
+@@ -19,6 +19,7 @@ import 'package:PiliPlus/utils/utils.dart';
+ import 'package:fixnum/fixnum.dart' show Int64;
+ import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
+ import 'package:material_ui/material_ui.dart';
++import 'package:PiliPlus/common/widgets/liquid_glass/liquid_glass.dart';
+ 
+ class SearchArchiveGrpc extends StatelessWidget {
+   const SearchArchiveGrpc({
+@@ -108,7 +109,7 @@ class SearchArchiveGrpc extends StatelessWidget {
+             right: 12,
+             width: 29,
+             height: 29,
+-            child: PopupMenuButton(
++            child: GlassPopupMenuButton(
+               padding: EdgeInsets.zero,
+               icon: Icon(
+                 Icons.more_vert_outlined,
+diff --git a/lib/pages/member_video_web/base/view.dart b/lib/pages/member_video_web/base/view.dart
+index 42bba2b..d56fe3c 100644
+--- a/lib/pages/member_video_web/base/view.dart
++++ b/lib/pages/member_video_web/base/view.dart
+@@ -18,6 +18,7 @@ import 'package:flutter/services.dart';
+ import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
+ import 'package:get/get.dart';
+ import 'package:material_ui/material_ui.dart';
++import 'package:PiliPlus/common/widgets/liquid_glass/liquid_glass.dart';
+ 
+ abstract class BaseVideoWebState<
+   S extends StatefulWidget,
+@@ -49,7 +50,7 @@ abstract class BaseVideoWebState<
+           Obx(
+             () {
+               final order = controller.order.value;
+-              return PopupMenuButton<V>(
++              return GlassPopupMenuButton<V>(
+                 tooltip: '排序',
+                 icon: const Icon(Icons.sort),
+                 initialValue: order,
+diff --git a/lib/pages/msg_feed_top/like_me/view.dart b/lib/pages/msg_feed_top/like_me/view.dart
+index 8222b58..d9209d1 100644
+--- a/lib/pages/msg_feed_top/like_me/view.dart
++++ b/lib/pages/msg_feed_top/like_me/view.dart
+@@ -21,6 +21,7 @@ import 'package:PiliPlus/utils/date_utils.dart';
+ import 'package:PiliPlus/utils/platform_utils.dart';
+ import 'package:get/get.dart';
+ import 'package:material_ui/material_ui.dart' hide ListTile;
++import 'package:PiliPlus/common/widgets/liquid_glass/liquid_glass.dart';
+ 
+ class LikeMePage extends StatefulWidget {
+   const LikeMePage({super.key});
+@@ -201,7 +202,7 @@ class _LikeMePageState extends State<LikeMePage> {
+       context: context,
+       builder: (context) {
+         final isNotice = item.noticeState == 0;
+-        return SimpleDialog(
++        return GlassSimpleDialog(
+           clipBehavior: Clip.hardEdge,
+           contentPadding: const EdgeInsets.symmetric(vertical: 12),
+           children: [
+diff --git a/lib/pages/my_reply/view.dart b/lib/pages/my_reply/view.dart
+index e696cf9..607bacf 100644
+--- a/lib/pages/my_reply/view.dart
++++ b/lib/pages/my_reply/view.dart
+@@ -23,6 +23,7 @@ import 'package:flutter/foundation.dart' show kDebugMode;
+ import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
+ import 'package:get/get.dart';
+ import 'package:material_ui/material_ui.dart';
++import 'package:PiliPlus/common/widgets/liquid_glass/liquid_glass.dart';
+ 
+ class MyReply extends StatefulWidget {
+   const MyReply({super.key});
+@@ -191,7 +192,7 @@ class _MyReplyState extends State<MyReply> with DynMixin {
+     const style = TextStyle(fontSize: 14);
+     showDialog(
+       context: context,
+-      builder: (context) => SimpleDialog(
++      builder: (context) => GlassSimpleDialog(
+         clipBehavior: .hardEdge,
+         contentPadding: const .symmetric(vertical: 12),
+         children: [
+@@ -231,7 +232,7 @@ class _MyReplyState extends State<MyReply> with DynMixin {
+     const style = TextStyle(fontSize: 14);
+     showDialog(
+       context: context,
+-      builder: (context) => SimpleDialog(
++      builder: (context) => GlassSimpleDialog(
+         clipBehavior: .hardEdge,
+         contentPadding: const .symmetric(vertical: 12),
+         children: [
+diff --git a/lib/pages/pgc_review/child/view.dart b/lib/pages/pgc_review/child/view.dart
+index c4fbb43..1aba5cb 100644
+--- a/lib/pages/pgc_review/child/view.dart
++++ b/lib/pages/pgc_review/child/view.dart
+@@ -25,6 +25,7 @@ import 'package:PiliPlus/utils/platform_utils.dart';
+ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+ import 'package:get/get.dart';
+ import 'package:material_ui/material_ui.dart';
++import 'package:PiliPlus/common/widgets/liquid_glass/liquid_glass.dart';
+ 
+ class PgcReviewChildPage extends StatefulWidget {
+   const PgcReviewChildPage({
+@@ -128,7 +129,7 @@ class _PgcReviewChildPageState extends State<PgcReviewChildPage>
+     final author = item.author!;
+     void showMore() => showDialog(
+       context: context,
+-      builder: (context) => SimpleDialog(
++      builder: (context) => GlassSimpleDialog(
+         clipBehavior: Clip.hardEdge,
+         contentPadding: const EdgeInsets.symmetric(vertical: 12),
+         children: [
+@@ -137,7 +138,7 @@ class _PgcReviewChildPageState extends State<PgcReviewChildPage>
+               child: const Text('编辑', style: TextStyle(fontSize: 14)),
+               onPressed: () {
+                 Get.back();
+-                showModalBottomSheet(
++                showGlassModalBottomSheet(
+                   context: context,
+                   useSafeArea: true,
+                   isScrollControlled: true,
+diff --git a/lib/pages/pgc_review/view.dart b/lib/pages/pgc_review/view.dart
+index a4c9264..2f77b4e 100644
+--- a/lib/pages/pgc_review/view.dart
++++ b/lib/pages/pgc_review/view.dart
+@@ -9,6 +9,7 @@ import 'package:PiliPlus/utils/extension/scroll_controller_ext.dart';
+ import 'package:PiliPlus/utils/extension/theme_ext.dart';
+ import 'package:get/get.dart';
+ import 'package:material_ui/material_ui.dart';
++import 'package:PiliPlus/common/widgets/liquid_glass/liquid_glass.dart';
+ 
+ class PgcReviewPage extends StatefulWidget {
+   const PgcReviewPage({
+@@ -112,7 +113,7 @@ class _PgcReviewPageState extends State<PgcReviewPage>
+         child: FloatingActionButton(
+           onPressed: () => showDialog(
+             context: context,
+-            builder: (context) => SimpleDialog(
++            builder: (context) => GlassSimpleDialog(
+               clipBehavior: Clip.hardEdge,
+               contentPadding: const EdgeInsets.symmetric(vertical: 12),
+               children: [
+@@ -120,7 +121,7 @@ class _PgcReviewPageState extends State<PgcReviewPage>
+                   child: const Text('写短评', style: TextStyle(fontSize: 14)),
+                   onPressed: () {
+                     Get.back();
+-                    showModalBottomSheet(
++                    showGlassModalBottomSheet(
+                       context: context,
+                       useSafeArea: true,
+                       isScrollControlled: true,
+diff --git a/lib/pages/popular_series/view.dart b/lib/pages/popular_series/view.dart
+index c56a28e..7f896d4 100644
+--- a/lib/pages/popular_series/view.dart
++++ b/lib/pages/popular_series/view.dart
+@@ -22,6 +22,7 @@ import 'package:PiliPlus/utils/scroll_offset_helper.dart'
+     show calcItemCenteredOffset;
+ import 'package:get/get.dart';
+ import 'package:material_ui/material_ui.dart';
++import 'package:PiliPlus/common/widgets/liquid_glass/liquid_glass.dart';
+ 
+ class PopularSeriesPage extends StatefulWidget {
+   const PopularSeriesPage({super.key});
+@@ -218,7 +219,7 @@ class _PopularSeriesPageState extends State<PopularSeriesPage>
+     });
+     showDialog(
+       context: context,
+-      builder: (context) => Dialog(
++      builder: (context) => GlassDialog(
+         clipBehavior: .hardEdge,
+         child: SizedBox.square(
+           dimension: width,
+diff --git a/lib/pages/search/view.dart b/lib/pages/search/view.dart
+index fa1d9ce..fcbca0b 100644
+--- a/lib/pages/search/view.dart
++++ b/lib/pages/search/view.dart
+@@ -2,6 +2,7 @@ import 'dart:convert';
+ 
+ import 'package:PiliPlus/common/widgets/dialog/export_import.dart';
+ import 'package:PiliPlus/common/widgets/disabled_icon.dart';
++import 'package:PiliPlus/common/widgets/liquid_glass/liquid_glass.dart';
+ import 'package:PiliPlus/common/widgets/loading_widget/http_error.dart';
+ import 'package:PiliPlus/common/widgets/scaffold/simple_scaffold.dart';
+ import 'package:PiliPlus/common/widgets/sliver_wrap.dart';
+@@ -57,10 +58,18 @@ class _SearchPageState extends State<SearchPage> {
+ 
+     return SimpleScaffold(
+       appBar: _buildAppBar,
++      extendBodyBehindAppBar: liquidGlassEnabled,
+       body: ViewSafeArea.horizontal(
+         child: ViewInsetsSafeArea(
+           child: CustomScrollView(
+             slivers: [
++              if (liquidGlassEnabled)
++                SliverToBoxAdapter(
++                  child: SizedBox(
++                    height:
++                        MediaQuery.paddingOf(context).top + kToolbarHeight,
++                  ),
++                ),
+               if (_searchController.searchSuggestion) _buildSearchSuggest(),
+               if (isPortrait) ...[
+                 ?trending,
+@@ -84,12 +93,31 @@ class _SearchPageState extends State<SearchPage> {
+   }
+ 
+   PreferredSizeWidget get _buildAppBar => AppBar(
+-    shape: Border(
+-      bottom: BorderSide(
+-        color: theme.dividerColor.withValues(alpha: 0.08),
+-        width: 1,
+-      ),
+-    ),
++    shape: liquidGlassEnabled
++        ? null
++        : Border(
++            bottom: BorderSide(
++              color: theme.dividerColor.withValues(alpha: 0.08),
++              width: 1,
++            ),
++          ),
++    backgroundColor: liquidGlassEnabled ? Colors.transparent : null,
++    surfaceTintColor: liquidGlassEnabled ? Colors.transparent : null,
++    elevation: liquidGlassEnabled ? 0 : null,
++    scrolledUnderElevation: liquidGlassEnabled ? 0 : null,
++    flexibleSpace: liquidGlassEnabled
++        ? const PiliGlass(
++            borderRadius: BorderRadius.vertical(bottom: Radius.circular(18)),
++            shadows: [
++              BoxShadow(
++                color: Color(0x1F000000),
++                blurRadius: 18,
++                offset: Offset(0, 6),
++              ),
++            ],
++            child: SizedBox.expand(),
++          )
++        : null,
+     actions: [
+       Obx(
+         () => _searchController.showUidBtn.value
+diff --git a/lib/pages/search_panel/article/controller.dart b/lib/pages/search_panel/article/controller.dart
+index 2bfd01c..c1eaeaf 100644
+--- a/lib/pages/search_panel/article/controller.dart
++++ b/lib/pages/search_panel/article/controller.dart
+@@ -7,6 +7,7 @@ import 'package:PiliPlus/pages/search/widgets/search_text.dart';
+ import 'package:PiliPlus/pages/search_panel/controller.dart';
+ import 'package:get/get.dart';
+ import 'package:material_ui/material_ui.dart';
++import 'package:PiliPlus/common/widgets/liquid_glass/liquid_glass.dart';
+ 
+ class SearchArticleController
+     extends SearchPanelController<SearchArticleData, SearchArticleItemModel> {
+@@ -38,7 +39,7 @@ class SearchArticleController
+   Rx<ArticleOrderType> articleOrderType = ArticleOrderType.totalrank.obs;
+ 
+   void onShowFilterDialog(BuildContext context) {
+-    showModalBottomSheet(
++    showGlassModalBottomSheet(
+       context: context,
+       useSafeArea: true,
+       isScrollControlled: true,
+diff --git a/lib/pages/search_panel/user/controller.dart b/lib/pages/search_panel/user/controller.dart
+index f539ee4..517d462 100644
+--- a/lib/pages/search_panel/user/controller.dart
++++ b/lib/pages/search_panel/user/controller.dart
+@@ -6,6 +6,7 @@ import 'package:PiliPlus/pages/search/widgets/search_text.dart';
+ import 'package:PiliPlus/pages/search_panel/controller.dart';
+ import 'package:get/get.dart';
+ import 'package:material_ui/material_ui.dart';
++import 'package:PiliPlus/common/widgets/liquid_glass/liquid_glass.dart';
+ 
+ class SearchUserController
+     extends SearchPanelController<SearchUserData, SearchUserItemModel> {
+@@ -23,7 +24,7 @@ class SearchUserController
+   }
+ 
+   void onShowFilterDialog(BuildContext context) {
+-    showModalBottomSheet(
++    showGlassModalBottomSheet(
+       context: context,
+       useSafeArea: true,
+       isScrollControlled: true,
+diff --git a/lib/pages/search_panel/video/controller.dart b/lib/pages/search_panel/video/controller.dart
+index 5098e3a..43ece33 100644
+--- a/lib/pages/search_panel/video/controller.dart
++++ b/lib/pages/search_panel/video/controller.dart
+@@ -11,6 +11,7 @@ import 'package:PiliPlus/utils/id_utils.dart';
+ import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
+ import 'package:get/get.dart';
+ import 'package:material_ui/material_ui.dart';
++import 'package:PiliPlus/common/widgets/liquid_glass/liquid_glass.dart';
+ 
+ mixin SearchVideoMixin on SearchVideoController {
+   late bool _hasJump2Video = false;
+@@ -85,7 +86,7 @@ class SearchVideoController
+   bool customPubEndDate = false;
+ 
+   void onShowFilterDialog(BuildContext context) {
+-    showModalBottomSheet(
++    showGlassModalBottomSheet(
+       context: context,
+       useSafeArea: true,
+       isScrollControlled: true,
+diff --git a/lib/pages/setting/models/dm_settings.dart b/lib/pages/setting/models/dm_settings.dart
+index a88cf12..aa7d5b8 100644
+--- a/lib/pages/setting/models/dm_settings.dart
++++ b/lib/pages/setting/models/dm_settings.dart
+@@ -12,6 +12,7 @@ import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
+ import 'package:get/get.dart';
+ import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
+ import 'package:material_ui/material_ui.dart' hide RefreshIndicator;
++import 'package:PiliPlus/common/widgets/liquid_glass/liquid_glass.dart';
+ 
+ List<SettingsModel> get dmSettings => [
+   const SwitchModel(
+@@ -58,7 +59,7 @@ void _showDmHeightDialog(BuildContext context, VoidCallback setState) {
+   String danmakuLineHeight = Pref.danmakuLineHeight.toString();
+   showDialog(
+     context: context,
+-    builder: (context) => AlertDialog(
++    builder: (context) => GlassAlertDialog(
+       title: const Text('弹幕行高'),
+       content: TextFormField(
+         autofocus: true,
+diff --git a/lib/pages/setting/models/dyn_settings.dart b/lib/pages/setting/models/dyn_settings.dart
+index f554f07..a509542 100644
+--- a/lib/pages/setting/models/dyn_settings.dart
++++ b/lib/pages/setting/models/dyn_settings.dart
+@@ -11,6 +11,7 @@ import 'package:flutter/services.dart' show FilteringTextInputFormatter;
+ import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
+ import 'package:get/get.dart';
+ import 'package:material_ui/material_ui.dart' hide RefreshIndicator;
++import 'package:PiliPlus/common/widgets/liquid_glass/liquid_glass.dart';
+ 
+ List<SettingsModel> get dynSettings => [
+   SplitModel(
+@@ -84,7 +85,7 @@ void _showDynDialog(BuildContext context) {
+   String dynamicPeriod = Pref.dynamicPeriod.toString();
+   showDialog(
+     context: context,
+-    builder: (context) => AlertDialog(
++    builder: (context) => GlassAlertDialog(
+       title: const Text('检查周期'),
+       content: TextFormField(
+         autofocus: true,
+diff --git a/lib/pages/setting/models/extra_settings.dart b/lib/pages/setting/models/extra_settings.dart
+index edcfd43..7984124 100644
+--- a/lib/pages/setting/models/extra_settings.dart
++++ b/lib/pages/setting/models/extra_settings.dart
+@@ -36,6 +36,7 @@ import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
+ import 'package:get/get.dart';
+ import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
+ import 'package:material_ui/material_ui.dart' hide RefreshIndicator;
++import 'package:PiliPlus/common/widgets/liquid_glass/liquid_glass.dart';
+ 
+ List<SettingsModel> get extraSettings => [
+   if (PlatformUtils.isDesktop) ...[
+@@ -282,7 +283,7 @@ List<SettingsModel> get extraSettings => [
+ void _showDownPathDialog(BuildContext context, VoidCallback setState) {
+   showDialog(
+     context: context,
+-    builder: (context) => SimpleDialog(
++    builder: (context) => GlassSimpleDialog(
+       clipBehavior: Clip.hardEdge,
+       contentPadding: const EdgeInsets.symmetric(vertical: 12),
+       children: [
+@@ -339,7 +340,7 @@ void _showTouchSlopDialog(BuildContext context, VoidCallback setState) {
+   String initialValue = Pref.touchSlopH.toString();
+   showDialog(
+     context: context,
+-    builder: (context) => AlertDialog(
++    builder: (context) => GlassAlertDialog(
+       title: const Text('横向滑动阈值'),
+       content: TextFormField(
+         autofocus: true,
+@@ -420,7 +421,7 @@ Future<void> _showFavDialog(BuildContext context) async {
+       if (!context.mounted) return;
+       showDialog(
+         context: context,
+-        builder: (context) => AlertDialog(
++        builder: (context) => GlassAlertDialog(
+           clipBehavior: Clip.hardEdge,
+           title: const Text('选择默认收藏夹'),
+           contentPadding: const EdgeInsets.only(top: 5, bottom: 18),
+@@ -505,7 +506,7 @@ void _showProxyDialog(BuildContext context) {
+ 
+   showDialog(
+     context: context,
+-    builder: (context) => AlertDialog(
++    builder: (context) => GlassAlertDialog(
+       title: const Text('设置代理'),
+       content: Column(
+         mainAxisSize: MainAxisSize.min,
+@@ -567,7 +568,7 @@ void _showCacheDialog(BuildContext context, VoidCallback setState) {
+   String valueStr = '';
+   showDialog(
+     context: context,
+-    builder: (context) => AlertDialog(
++    builder: (context) => GlassAlertDialog(
+       title: const Text('最大缓存大小'),
+       content: TextField(
+         maxLength: 6,
+diff --git a/lib/pages/setting/models/model.dart b/lib/pages/setting/models/model.dart
+index fa4b334..d949921 100644
+--- a/lib/pages/setting/models/model.dart
++++ b/lib/pages/setting/models/model.dart
+@@ -9,6 +9,7 @@ import 'package:flutter/services.dart' show FilteringTextInputFormatter;
+ import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
+ import 'package:get/get.dart';
+ import 'package:material_ui/material_ui.dart' hide PopupMenuItemSelected;
++import 'package:PiliPlus/common/widgets/liquid_glass/liquid_glass.dart';
+ 
+ @immutable
+ sealed class SettingsModel {
+@@ -227,7 +228,7 @@ SettingsModel getBanWordModel({
+       String editValue = banWord;
+       showDialog(
+         context: context,
+-        builder: (context) => AlertDialog(
++        builder: (context) => GlassAlertDialog(
+           constraints: Style.dialogFixedConstraints,
+           title: Text(title),
+           content: Column(
+@@ -320,7 +321,7 @@ SettingsModel getVideoFilterSelectModel({
+           String valueStr = '';
+           await showDialog(
+             context: context,
+-            builder: (context) => AlertDialog(
++            builder: (context) => GlassAlertDialog(
+               title: Text('自定义$title'),
+               content: TextField(
+                 autofocus: true,
+diff --git a/lib/pages/setting/models/play_settings.dart b/lib/pages/setting/models/play_settings.dart
+index 7ea9a79..2bebba5 100644
+--- a/lib/pages/setting/models/play_settings.dart
++++ b/lib/pages/setting/models/play_settings.dart
+@@ -28,6 +28,7 @@ import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
+ import 'package:get/get.dart';
+ import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
+ import 'package:material_ui/material_ui.dart';
++import 'package:PiliPlus/common/widgets/liquid_glass/liquid_glass.dart';
+ 
+ List<SettingsModel> get playSettings => [
+   NormalModel(
+@@ -615,7 +616,7 @@ Future<void> audioNormalization(
+       String param = '';
+       await showDialog(
+         context: context,
+-        builder: (context) => AlertDialog(
++        builder: (context) => GlassAlertDialog(
+           title: const Text('自定义参数'),
+           content: Column(
+             mainAxisSize: MainAxisSize.min,
+diff --git a/lib/pages/setting/models/privacy_settings.dart b/lib/pages/setting/models/privacy_settings.dart
+index 991e2ed..ded5503 100644
+--- a/lib/pages/setting/models/privacy_settings.dart
++++ b/lib/pages/setting/models/privacy_settings.dart
+@@ -9,6 +9,7 @@ import 'package:PiliPlus/utils/login_utils.dart';
+ import 'package:flutter/services.dart';
+ import 'package:get/get.dart';
+ import 'package:material_ui/material_ui.dart' hide StatefulBuilder;
++import 'package:PiliPlus/common/widgets/liquid_glass/liquid_glass.dart';
+ 
+ List<SettingsModel> get privacySettings => [
+   NormalModel(
+@@ -26,7 +27,7 @@ List<SettingsModel> get privacySettings => [
+     onTap: (context, setState) {
+       showDialog(
+         context: context,
+-        builder: (context) => AlertDialog(
++        builder: (context) => GlassAlertDialog(
+           title: const Text('账号模式详情'),
+           content: SelectionArea(
+             child: SingleChildScrollView(
+@@ -93,7 +94,7 @@ void _showBuvidDialog(BuildContext context, VoidCallback setState) {
+           }
+           controllers.clear();
+         },
+-        builder: (context, _) => AlertDialog(
++        builder: (context, _) => GlassAlertDialog(
+           title: const Text('buvid'),
+           content: SingleChildScrollView(
+             child: Column(
+diff --git a/lib/pages/setting/models/reply_settings.dart b/lib/pages/setting/models/reply_settings.dart
+index 23515c3..f901fcd 100644
+--- a/lib/pages/setting/models/reply_settings.dart
++++ b/lib/pages/setting/models/reply_settings.dart
+@@ -15,6 +15,7 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+ import 'package:get/get.dart';
+ import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
+ import 'package:material_ui/material_ui.dart' hide RefreshIndicator;
++import 'package:PiliPlus/common/widgets/liquid_glass/liquid_glass.dart';
+ 
+ List<SettingsModel> get replySettings => [
+   const SwitchModel(
+@@ -141,7 +142,7 @@ void _showReplyLengthDialog(BuildContext context, VoidCallback setState) {
+   String replyLengthLimit = ReplyItemGrpc.replyLengthLimit.toString();
+   showDialog(
+     context: context,
+-    builder: (context) => AlertDialog(
++    builder: (context) => GlassAlertDialog(
+       title: const Text('评论折叠行数'),
+       content: TextFormField(
+         autofocus: true,
+@@ -201,7 +202,7 @@ Future<void> _showReplyAtBlockDialog(
+   var countStr = Pref.blockReplyAtCount?.toString();
+   await showDialog<String>(
+     context: context,
+-    builder: (context) => AlertDialog(
++    builder: (context) => GlassAlertDialog(
+       title: const Text('屏蔽@的数量'),
+       content: TextFormField(
+         autofocus: true,
+diff --git a/lib/pages/setting/models/style_settings.dart b/lib/pages/setting/models/style_settings.dart
+index 1f6f86d..f23e771 100644
+--- a/lib/pages/setting/models/style_settings.dart
++++ b/lib/pages/setting/models/style_settings.dart
+@@ -49,6 +49,7 @@ import 'package:get/get.dart';
+ import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
+ import 'package:material_ui/material_ui.dart' hide StatefulBuilder;
+ import 'package:path/path.dart' as path;
++import 'package:PiliPlus/common/widgets/liquid_glass/liquid_glass.dart';
+ 
+ List<SettingsModel> get styleSettings => [
+   if (PlatformUtils.isDesktop) ...[
+@@ -474,7 +475,7 @@ void _showUiScaleDialog(
+ 
+   showDialog(
+     context: context,
+-    builder: (context) => AlertDialog(
++    builder: (context) => GlassAlertDialog(
+       title: const Text('界面缩放'),
+       contentPadding: const EdgeInsets.fromLTRB(24, 20, 24, 12),
+       content: StatefulBuilder(
+@@ -596,7 +597,7 @@ void _showSpringDialog(BuildContext context, _) {
+ 
+   showDialog(
+     context: context,
+-    builder: (context) => AlertDialog(
++    builder: (context) => GlassAlertDialog(
+       title: Row(
+         mainAxisAlignment: .spaceBetween,
+         children: [
+@@ -792,7 +793,7 @@ void _showReduceColorDialog(
+   final reduceLuxColor = Pref.reduceLuxColor;
+   showDialog(
+     context: context,
+-    builder: (context) => AlertDialog(
++    builder: (context) => GlassAlertDialog(
+       clipBehavior: Clip.hardEdge,
+       contentPadding: const EdgeInsets.symmetric(vertical: 16),
+       title: const Text('Color Picker'),
+diff --git a/lib/pages/setting/models/video_settings.dart b/lib/pages/setting/models/video_settings.dart
+index dd679e8..8f77dc1 100644
+--- a/lib/pages/setting/models/video_settings.dart
++++ b/lib/pages/setting/models/video_settings.dart
+@@ -19,6 +19,7 @@ import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
+ import 'package:get/get.dart';
+ import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
+ import 'package:material_ui/material_ui.dart';
++import 'package:PiliPlus/common/widgets/liquid_glass/liquid_glass.dart';
+ 
+ List<SettingsModel> get videoSettings => [
+   const SwitchModel(
+@@ -210,7 +211,7 @@ Future<void> _showLiveCDNDialog(
+   String host = Pref.liveCdnUrl ?? '';
+   String? res = await showDialog<String>(
+     context: context,
+-    builder: (context) => AlertDialog(
++    builder: (context) => GlassAlertDialog(
+       title: const Text('输入CDN host'),
+       content: TextFormField(
+         initialValue: host,
+@@ -481,7 +482,7 @@ void _showAutoSyncDialog(BuildContext context, VoidCallback setState) {
+   String autosync = Pref.autosync.toString();
+   showDialog(
+     context: context,
+-    builder: (context) => AlertDialog(
++    builder: (context) => GlassAlertDialog(
+       title: const Text('自动同步'),
+       content: TextFormField(
+         autofocus: true,
+@@ -528,7 +529,7 @@ void _showDecimalDialog(
+   String value = (GStorage.setting.get(key) ?? defVal).toString();
+   showDialog(
+     context: context,
+-    builder: (context) => AlertDialog(
++    builder: (context) => GlassAlertDialog(
+       title: Text(title),
+       content: TextFormField(
+         autofocus: true,
+diff --git a/lib/pages/setting/pages/color_select.dart b/lib/pages/setting/pages/color_select.dart
+index 6c763ca..21b6bed 100644
+--- a/lib/pages/setting/pages/color_select.dart
++++ b/lib/pages/setting/pages/color_select.dart
+@@ -29,6 +29,7 @@ import 'package:flutter/foundation.dart' show kReleaseMode;
+ import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
+ import 'package:get/get.dart';
+ import 'package:material_ui/material_ui.dart';
++import 'package:PiliPlus/common/widgets/liquid_glass/liquid_glass.dart';
+ 
+ class ColorSelectPage extends StatefulWidget {
+   const ColorSelectPage({super.key});
+@@ -201,7 +202,7 @@ class _ColorSelectPageState extends State<ColorSelectPage> {
+                 onTap: () {
+                   showDialog(
+                     context: context,
+-                    builder: (context) => AlertDialog(
++                    builder: (context) => GlassAlertDialog(
+                       clipBehavior: .hardEdge,
+                       contentPadding: const .symmetric(vertical: 16),
+                       title: const Text('Color Picker'),
+diff --git a/lib/pages/setting/pages/logs.dart b/lib/pages/setting/pages/logs.dart
+index a6afb5f..f7e46b3 100644
+--- a/lib/pages/setting/pages/logs.dart
++++ b/lib/pages/setting/pages/logs.dart
+@@ -18,6 +18,7 @@ import 'package:catcher_2/catcher_2.dart';
+ import 'package:catcher_2/utils/log_printer.dart';
+ import 'package:flutter/foundation.dart';
+ import 'package:material_ui/material_ui.dart';
++import 'package:PiliPlus/common/widgets/liquid_glass/liquid_glass.dart';
+ 
+ const _snackBarDisplayDuration = Duration(seconds: 1);
+ 
+@@ -111,7 +112,7 @@ class _LogsPageState extends State<LogsPage> {
+       appBar: AppBar(
+         title: const Text('日志'),
+         actions: [
+-          PopupMenuButton(
++          GlassPopupMenuButton(
+             itemBuilder: (_) => [
+               if (kDebugMode)
+                 PopupMenuItem(
+diff --git a/lib/pages/setting/pages/play_speed_set.dart b/lib/pages/setting/pages/play_speed_set.dart
+index 99904e9..14d5024 100644
+--- a/lib/pages/setting/pages/play_speed_set.dart
++++ b/lib/pages/setting/pages/play_speed_set.dart
+@@ -12,6 +12,7 @@ import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
+ import 'package:get/get.dart';
+ import 'package:hive_ce/hive.dart';
+ import 'package:material_ui/material_ui.dart' hide ListTile;
++import 'package:PiliPlus/common/widgets/liquid_glass/liquid_glass.dart';
+ 
+ class PlaySpeedPage extends StatefulWidget {
+   const PlaySpeedPage({super.key});
+@@ -59,7 +60,7 @@ class _PlaySpeedPageState extends State<PlaySpeedPage> {
+     String initialValue = '';
+     showDialog(
+       context: context,
+-      builder: (context) => AlertDialog(
++      builder: (context) => GlassAlertDialog(
+         title: const Text('添加倍速'),
+         content: Column(
+           mainAxisSize: MainAxisSize.min,
+@@ -113,7 +114,7 @@ class _PlaySpeedPageState extends State<PlaySpeedPage> {
+ 
+   // 设定倍速弹窗
+   void showBottomSheet(ThemeData theme, int index) {
+-    showModalBottomSheet(
++    showGlassModalBottomSheet(
+       context: context,
+       useSafeArea: true,
+       isScrollControlled: true,
+diff --git a/lib/pages/setting/view.dart b/lib/pages/setting/view.dart
+index 356544b..5cf41b5 100644
+--- a/lib/pages/setting/view.dart
++++ b/lib/pages/setting/view.dart
+@@ -18,6 +18,7 @@ import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
+ import 'package:get/get.dart';
+ import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
+ import 'package:material_ui/material_ui.dart' hide ListTile;
++import 'package:PiliPlus/common/widgets/liquid_glass/liquid_glass.dart';
+ 
+ class _SettingsModel {
+   final SettingType type;
+@@ -237,7 +238,7 @@ class _SettingPageState extends State<SettingPage> {
+     showDialog(
+       context: context,
+       builder: (context) {
+-        return AlertDialog(
++        return GlassAlertDialog(
+           title: const Text('提示'),
+           content: Text(
+             "确认要退出以下账号登录吗\n\n${result.map((i) => i.mid).join('\n')}",
+diff --git a/lib/pages/setting/widgets/dual_slider_dialog.dart b/lib/pages/setting/widgets/dual_slider_dialog.dart
+index fc87a91..4d65cec 100644
+--- a/lib/pages/setting/widgets/dual_slider_dialog.dart
++++ b/lib/pages/setting/widgets/dual_slider_dialog.dart
+@@ -1,5 +1,6 @@
+ import 'package:PiliPlus/utils/extension/num_ext.dart';
+ import 'package:material_ui/material_ui.dart';
++import 'package:PiliPlus/common/widgets/liquid_glass/liquid_glass.dart';
+ 
+ class DualSliderDialog extends StatefulWidget {
+   final double value1;
+@@ -44,7 +45,7 @@ class _DualSliderDialogState extends State<DualSliderDialog> {
+ 
+   @override
+   Widget build(BuildContext context) {
+-    return AlertDialog(
++    return GlassAlertDialog(
+       title: widget.title,
+       contentPadding: const EdgeInsets.only(
+         top: 20,
+diff --git a/lib/pages/setting/widgets/multi_select_dialog.dart b/lib/pages/setting/widgets/multi_select_dialog.dart
+index 33825c0..d3c4871 100644
+--- a/lib/pages/setting/widgets/multi_select_dialog.dart
++++ b/lib/pages/setting/widgets/multi_select_dialog.dart
+@@ -1,5 +1,6 @@
+ import 'package:get/get.dart';
+ import 'package:material_ui/material_ui.dart';
++import 'package:PiliPlus/common/widgets/liquid_glass/liquid_glass.dart';
+ 
+ class MultiSelectDialog<T> extends StatefulWidget {
+   final Iterable<T> initValues;
+@@ -29,7 +30,7 @@ class _MultiSelectDialogState<T> extends State<MultiSelectDialog<T>> {
+   @override
+   Widget build(BuildContext context) {
+     final theme = Theme.of(context);
+-    return AlertDialog(
++    return GlassAlertDialog(
+       clipBehavior: Clip.hardEdge,
+       title: Text(widget.title),
+       contentPadding: const EdgeInsets.only(top: 12),
+diff --git a/lib/pages/setting/widgets/ordered_multi_select_dialog.dart b/lib/pages/setting/widgets/ordered_multi_select_dialog.dart
+index e351338..b84ed79 100644
+--- a/lib/pages/setting/widgets/ordered_multi_select_dialog.dart
++++ b/lib/pages/setting/widgets/ordered_multi_select_dialog.dart
+@@ -2,6 +2,7 @@ import 'package:PiliPlus/pages/setting/widgets/checkbox_num_list_tile.dart';
+ import 'package:collection/collection.dart';
+ import 'package:get/get.dart';
+ import 'package:material_ui/material_ui.dart';
++import 'package:PiliPlus/common/widgets/liquid_glass/liquid_glass.dart';
+ 
+ class OrderedMultiSelectDialog<T> extends StatefulWidget {
+   final Iterable<T> initValues;
+@@ -33,7 +34,7 @@ class _OrderedMultiSelectDialogState<T>
+   @override
+   Widget build(BuildContext context) {
+     final theme = Theme.of(context);
+-    return AlertDialog(
++    return GlassAlertDialog(
+       clipBehavior: Clip.hardEdge,
+       title: widget.title,
+       contentPadding: const EdgeInsets.only(top: 12),
+diff --git a/lib/pages/setting/widgets/popup_item.dart b/lib/pages/setting/widgets/popup_item.dart
+index 21a555c..6d62970 100644
+--- a/lib/pages/setting/widgets/popup_item.dart
++++ b/lib/pages/setting/widgets/popup_item.dart
+@@ -2,6 +2,7 @@ import 'package:PiliPlus/common/widgets/flutter/list_tile.dart';
+ import 'package:PiliPlus/models/common/enum_with_label.dart';
+ import 'package:PiliPlus/utils/platform_utils.dart';
+ import 'package:material_ui/material_ui.dart' hide ListTile;
++import 'package:PiliPlus/common/widgets/liquid_glass/liquid_glass.dart';
+ 
+ typedef PopupMenuItemSelected<T> = void Function(
+   T value,
+@@ -61,7 +62,7 @@ class _PopupListTileState<T> extends State<PopupListTile<T>> {
+       final titleOffset = titleBox.localToGlobal(.zero, ancestor: thisBox);
+       dx = thisOffset.dx + titleOffset.dx;
+     }
+-    showMenu<T>(
++    showGlassMenu<T>(
+       context: context,
+       position: RelativeRect.fromLTRB(dx, thisOffset.dy + 5, dx, 0),
+       items: widget.itemBuilder(context),
+diff --git a/lib/pages/setting/widgets/select_dialog.dart b/lib/pages/setting/widgets/select_dialog.dart
+index b33f61e..65798d6 100644
+--- a/lib/pages/setting/widgets/select_dialog.dart
++++ b/lib/pages/setting/widgets/select_dialog.dart
+@@ -12,6 +12,7 @@ import 'package:PiliPlus/utils/video_utils.dart';
+ import 'package:dio/dio.dart';
+ import 'package:flutter/foundation.dart' show kDebugMode;
+ import 'package:material_ui/material_ui.dart';
++import 'package:PiliPlus/common/widgets/liquid_glass/liquid_glass.dart';
+ 
+ class SelectDialog<T> extends StatelessWidget {
+   final T? value;
+@@ -33,7 +34,7 @@ class SelectDialog<T> extends StatelessWidget {
+   @override
+   Widget build(BuildContext context) {
+     final titleMedium = TextTheme.of(context).titleMedium!;
+-    return AlertDialog(
++    return GlassAlertDialog(
+       clipBehavior: Clip.hardEdge,
+       title: Text(title),
+       constraints: subtitleBuilder != null
+diff --git a/lib/pages/setting/widgets/slider_dialog.dart b/lib/pages/setting/widgets/slider_dialog.dart
+index eb5609e..5905c0c 100644
+--- a/lib/pages/setting/widgets/slider_dialog.dart
++++ b/lib/pages/setting/widgets/slider_dialog.dart
+@@ -1,5 +1,6 @@
+ import 'package:PiliPlus/utils/extension/num_ext.dart';
+ import 'package:material_ui/material_ui.dart';
++import 'package:PiliPlus/common/widgets/liquid_glass/liquid_glass.dart';
+ 
+ class SliderDialog extends StatefulWidget {
+   const SliderDialog({
+@@ -36,7 +37,7 @@ class _SliderDialogState extends State<SliderDialog> {
+ 
+   @override
+   Widget build(BuildContext context) {
+-    return AlertDialog(
++    return GlassAlertDialog(
+       title: widget.title,
+       contentPadding: const .only(top: 20, left: 8, right: 8, bottom: 8),
+       content: SizedBox(
+diff --git a/lib/pages/sponsor_block/block_mixin.dart b/lib/pages/sponsor_block/block_mixin.dart
+index bb4c4f1..cd24275 100644
+--- a/lib/pages/sponsor_block/block_mixin.dart
++++ b/lib/pages/sponsor_block/block_mixin.dart
+@@ -18,6 +18,7 @@ import 'package:get/get.dart';
+ import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
+ import 'package:material_ui/material_ui.dart';
+ import 'package:media_kit/media_kit.dart';
++import 'package:PiliPlus/common/widgets/liquid_glass/liquid_glass.dart';
+ 
+ mixin BlockConfigMixin {
+   late final pgcSkipType = Pref.pgcSkipType;
+@@ -260,7 +261,7 @@ mixin BlockMixin on GetxController {
+   void _showVoteDialog(SegmentModel segment) {
+     showDialog(
+       context: Get.context!,
+-      builder: (context) => SimpleDialog(
++      builder: (context) => GlassSimpleDialog(
+         clipBehavior: .hardEdge,
+         contentPadding: const .symmetric(vertical: 10),
+         children: [
+@@ -298,7 +299,7 @@ mixin BlockMixin on GetxController {
+   void _showCategoryDialog(SegmentModel segment) {
+     showDialog(
+       context: Get.context!,
+-      builder: (context) => SimpleDialog(
++      builder: (context) => GlassSimpleDialog(
+         clipBehavior: .hardEdge,
+         contentPadding: const .symmetric(vertical: 10),
+         children: SegmentType.values
+@@ -348,7 +349,7 @@ mixin BlockMixin on GetxController {
+   void showSBDetail() {
+     showDialog(
+       context: Get.context!,
+-      builder: (context) => SimpleDialog(
++      builder: (context) => GlassSimpleDialog(
+         clipBehavior: .hardEdge,
+         contentPadding: const .symmetric(vertical: 10),
+         children: _segmentList
+diff --git a/lib/pages/sponsor_block/view.dart b/lib/pages/sponsor_block/view.dart
+index ed115c3..e019f70 100644
+--- a/lib/pages/sponsor_block/view.dart
++++ b/lib/pages/sponsor_block/view.dart
+@@ -21,6 +21,7 @@ import 'package:get/get.dart';
+ import 'package:hive_ce/hive.dart';
+ import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
+ import 'package:material_ui/material_ui.dart';
++import 'package:PiliPlus/common/widgets/liquid_glass/liquid_glass.dart';
+ 
+ class SponsorBlockPage extends StatefulWidget {
+   const SponsorBlockPage({super.key});
+@@ -81,7 +82,7 @@ class _SponsorBlockPageState extends State<SponsorBlockPage> {
+           _textController.text = _blockLimit.toString();
+           showDialog(
+             context: context,
+-            builder: (_) => AlertDialog(
++            builder: (_) => GlassAlertDialog(
+               title: Text('最短片段时长', style: titleStyle),
+               content: TextFormField(
+                 keyboardType: const .numberWithOptions(decimal: true),
+@@ -151,7 +152,7 @@ class _SponsorBlockPageState extends State<SponsorBlockPage> {
+           showDialog(
+             context: context,
+             builder: (_) {
+-              return AlertDialog(
++              return GlassAlertDialog(
+                 title: Text('用户ID', style: titleStyle),
+                 content: TextFormField(
+                   key: key,
+@@ -316,7 +317,7 @@ class _SponsorBlockPageState extends State<SponsorBlockPage> {
+           _textController.text = _blockServer;
+           showDialog(
+             context: context,
+-            builder: (_) => AlertDialog(
++            builder: (_) => GlassAlertDialog(
+               title: Text('服务器地址', style: titleStyle),
+               content: TextFormField(
+                 keyboardType: TextInputType.url,
+@@ -403,7 +404,7 @@ class _SponsorBlockPageState extends State<SponsorBlockPage> {
+   ) {
+     showDialog(
+       context: context,
+-      builder: (_) => AlertDialog(
++      builder: (_) => GlassAlertDialog(
+         clipBehavior: Clip.hardEdge,
+         contentPadding: const EdgeInsets.symmetric(vertical: 16),
+         title: Text.rich(
+@@ -557,7 +558,7 @@ class _SponsorBlockPageState extends State<SponsorBlockPage> {
+               ),
+               Builder(
+                 builder: (btnContext) {
+-                  return PopupMenuButton<SkipType>(
++                  return GlassPopupMenuButton<SkipType>(
+                     initialValue: item.second,
+                     onSelected: (e) {
+                       final updateItem = isDisable || e == SkipType.disable;
+diff --git a/lib/pages/subscription/controller.dart b/lib/pages/subscription/controller.dart
+index 469b35e..1f01bb2 100644
+--- a/lib/pages/subscription/controller.dart
++++ b/lib/pages/subscription/controller.dart
+@@ -8,6 +8,7 @@ import 'package:PiliPlus/utils/accounts.dart';
+ import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
+ import 'package:get/get.dart';
+ import 'package:material_ui/material_ui.dart';
++import 'package:PiliPlus/common/widgets/liquid_glass/liquid_glass.dart';
+ 
+ class SubController extends CommonListController<SubData, SubItemModel> {
+   late final account = Accounts.main;
+@@ -31,7 +32,7 @@ class SubController extends CommonListController<SubData, SubItemModel> {
+   void cancelSub(SubItemModel subFolderItem) {
+     showDialog(
+       context: Get.context!,
+-      builder: (context) => AlertDialog(
++      builder: (context) => GlassAlertDialog(
+         title: const Text('提示'),
+         content: const Text('确定取消订阅吗？'),
+         actions: [
+diff --git a/lib/pages/video/controller.dart b/lib/pages/video/controller.dart
+index 9e0b873..eabd208 100644
+--- a/lib/pages/video/controller.dart
++++ b/lib/pages/video/controller.dart
+@@ -76,6 +76,7 @@ import 'package:get/get.dart';
+ import 'package:hive_ce/hive.dart';
+ import 'package:material_ui/material_ui.dart';
+ import 'package:media_kit/media_kit.dart' hide Subtitle;
++import 'package:PiliPlus/common/widgets/liquid_glass/liquid_glass.dart';
+ 
+ typedef SubtitleData = ({bool isData, String id});
+ 
+@@ -1507,7 +1508,7 @@ class VideoDetailController extends GetxController
+           : cid.value;
+       final index = episodes.indexWhere((e) => e.cid == targetCid);
+ 
+-      showModalBottomSheet(
++      showGlassModalBottomSheet(
+         context: context,
+         useSafeArea: true,
+         isScrollControlled: true,
+@@ -1561,7 +1562,7 @@ class VideoDetailController extends GetxController
+     );
+     showDialog(
+       context: Get.context!,
+-      builder: (context) => AlertDialog(
++      builder: (context) => GlassAlertDialog(
+         constraints: Style.dialogFixedConstraints,
+         title: const Text('播放地址'),
+         content: Column(
+diff --git a/lib/pages/video/download_panel/view.dart b/lib/pages/video/download_panel/view.dart
+index 29ba298..b029a6e 100644
+--- a/lib/pages/video/download_panel/view.dart
++++ b/lib/pages/video/download_panel/view.dart
+@@ -33,6 +33,7 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+ import 'package:get/get.dart';
+ import 'package:material_ui/material_ui.dart';
+ import 'package:super_sliver_list/super_sliver_list.dart';
++import 'package:PiliPlus/common/widgets/liquid_glass/liquid_glass.dart';
+ 
+ class DownloadPanel extends StatefulWidget {
+   const DownloadPanel({
+@@ -124,7 +125,7 @@ class _DownloadPanelState extends State<DownloadPanel> {
+               children: [
+                 Text('画质', style: textStyle),
+                 Builder(
+-                  builder: (context) => PopupMenuButton<VideoQuality>(
++                  builder: (context) => GlassPopupMenuButton<VideoQuality>(
+                     initialValue: _quality,
+                     onSelected: (value) {
+                       _quality = value;
+@@ -143,7 +144,7 @@ class _DownloadPanelState extends State<DownloadPanel> {
+                 ),
+                 Text('音质', style: textStyle),
+                 Builder(
+-                  builder: (context) => PopupMenuButton<AudioQuality>(
++                  builder: (context) => GlassPopupMenuButton<AudioQuality>(
+                     initialValue: _audioQuality,
+                     onSelected: (value) {
+                       _audioQuality = value;
+diff --git a/lib/pages/video/introduction/pgc/controller.dart b/lib/pages/video/introduction/pgc/controller.dart
+index 78947d0..6239d30 100644
+--- a/lib/pages/video/introduction/pgc/controller.dart
++++ b/lib/pages/video/introduction/pgc/controller.dart
+@@ -34,6 +34,7 @@ import 'package:flutter/foundation.dart' show kDebugMode;
+ import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
+ import 'package:get/get.dart';
+ import 'package:material_ui/material_ui.dart';
++import 'package:PiliPlus/common/widgets/liquid_glass/liquid_glass.dart';
+ 
+ typedef OnChangePgcEpisode = Function(
+   BaseEpisodeItem episode, {
+@@ -155,7 +156,7 @@ class PgcIntroController extends CommonIntroController {
+         '${HttpString.baseUrl}/bangumi/play/ep$epId${videoDetailCtr.playedTimePos(false)}';
+     showDialog(
+       context: context,
+-      builder: (_) => SimpleDialog(
++      builder: (_) => GlassSimpleDialog(
+         clipBehavior: Clip.hardEdge,
+         contentPadding: const EdgeInsets.symmetric(vertical: 12),
+         children: [
+@@ -191,7 +192,7 @@ class PgcIntroController extends CommonIntroController {
+               onPressed: () {
+                 Get.back();
+                 final item = findEpisode(cid.value);
+-                showModalBottomSheet(
++                showGlassModalBottomSheet(
+                   context: context,
+                   isScrollControlled: true,
+                   useSafeArea: true,
+diff --git a/lib/pages/video/introduction/ugc/controller.dart b/lib/pages/video/introduction/ugc/controller.dart
+index b4bc61f..354ed45 100644
+--- a/lib/pages/video/introduction/ugc/controller.dart
++++ b/lib/pages/video/introduction/ugc/controller.dart
+@@ -46,6 +46,7 @@ import 'package:flutter/foundation.dart' show kDebugMode;
+ import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
+ import 'package:get/get.dart';
+ import 'package:material_ui/material_ui.dart';
++import 'package:PiliPlus/common/widgets/liquid_glass/liquid_glass.dart';
+ 
+ class UgcIntroController extends CommonIntroController with ReloadMixin {
+   late final RxBool expand;
+@@ -347,7 +348,7 @@ class UgcIntroController extends CommonIntroController with ReloadMixin {
+         '${HttpString.baseUrl}/video/$bvid/${addIndex ? '?p=${partIndex + 1}' : ''}';
+     showDialog(
+       context: context,
+-      builder: (_) => SimpleDialog(
++      builder: (_) => GlassSimpleDialog(
+         clipBehavior: Clip.hardEdge,
+         contentPadding: const EdgeInsets.symmetric(vertical: 12),
+         children: [
+@@ -408,7 +409,7 @@ class UgcIntroController extends CommonIntroController with ReloadMixin {
+               ),
+               onTap: () {
+                 Get.back();
+-                showModalBottomSheet(
++                showGlassModalBottomSheet(
+                   context: context,
+                   isScrollControlled: true,
+                   useSafeArea: true,
+diff --git a/lib/pages/video/post_panel/popup_menu_text.dart b/lib/pages/video/post_panel/popup_menu_text.dart
+index 3353b20..8e14fc5 100644
+--- a/lib/pages/video/post_panel/popup_menu_text.dart
++++ b/lib/pages/video/post_panel/popup_menu_text.dart
+@@ -1,5 +1,6 @@
+ import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
+ import 'package:material_ui/material_ui.dart';
++import 'package:PiliPlus/common/widgets/liquid_glass/liquid_glass.dart';
+ 
+ typedef PopupMenuItemSelected<T> = bool Function(T value);
+ 
+@@ -27,7 +28,7 @@ class PopupMenuText<T> extends StatelessWidget {
+       mainAxisSize: MainAxisSize.min,
+       children: [
+         Text('$title: '),
+-        PopupMenuButton<T>(
++        GlassPopupMenuButton<T>(
+           initialValue: select,
+           onSelected: (value) {
+             if (value == select) return;
+diff --git a/lib/pages/video/post_panel/view.dart b/lib/pages/video/post_panel/view.dart
+index 8cda520..33479fa 100644
+--- a/lib/pages/video/post_panel/view.dart
++++ b/lib/pages/video/post_panel/view.dart
+@@ -24,6 +24,7 @@ import 'package:flutter/services.dart' show FilteringTextInputFormatter;
+ import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
+ import 'package:get/get.dart';
+ import 'package:material_ui/material_ui.dart';
++import 'package:PiliPlus/common/widgets/liquid_glass/liquid_glass.dart';
+ 
+ class PostPanel extends CommonSlidePage {
+   const PostPanel({
+@@ -131,7 +132,7 @@ class PostPanel extends CommonSlidePage {
+                 if (PlatformUtils.isDesktop || MediaQuery.isTabletOf(context)) {
+                   res = await showDialog<String>(
+                     context: context,
+-                    builder: (context) => AlertDialog(
++                    builder: (context) => GlassAlertDialog(
+                       content: textField,
+                       title: Text(
+                         '${isFirst ? '开始' : '结束'}: ',
+@@ -154,7 +155,7 @@ class PostPanel extends CommonSlidePage {
+                     ),
+                   );
+                 } else {
+-                  res = await showModalBottomSheet<String>(
++                  res = await showGlassModalBottomSheet<String>(
+                     context: context,
+                     useSafeArea: true,
+                     isScrollControlled: true,
+@@ -302,7 +303,7 @@ class _PostPanelState extends State<PostPanel>
+                 tooltip: '提交',
+                 onPressed: () => showDialog(
+                   context: context,
+-                  builder: (context) => AlertDialog(
++                  builder: (context) => GlassAlertDialog(
+                     title: const Text('确定无误再提交'),
+                     actions: [
+                       TextButton(
+diff --git a/lib/pages/video/reply/widgets/reply_item_grpc.dart b/lib/pages/video/reply/widgets/reply_item_grpc.dart
+index b0ee1d7..4a4412a 100644
+--- a/lib/pages/video/reply/widgets/reply_item_grpc.dart
++++ b/lib/pages/video/reply/widgets/reply_item_grpc.dart
+@@ -67,6 +67,7 @@ import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
+ import 'package:get/get.dart';
+ import 'package:material_ui/material_ui.dart';
+ import 'package:protobuf/protobuf.dart';
++import 'package:PiliPlus/common/widgets/liquid_glass/liquid_glass.dart';
+ 
+ part 'package:PiliPlus/common/widgets/context_menu/reply_menu_helper.dart';
+ 
+@@ -232,7 +233,7 @@ class ReplyItemGrpc extends StatelessWidget {
+   static bool enableWordRe = Pref.enableWordRe;
+   static int? replyLengthLimit = Pref.replyLengthLimit;
+ 
+-  void _showMore(BuildContext context) => showModalBottomSheet(
++  void _showMore(BuildContext context) => showGlassModalBottomSheet(
+     context: context,
+     useSafeArea: true,
+     isScrollControlled: true,
+@@ -690,7 +691,7 @@ class ReplyItemGrpc extends StatelessWidget {
+   }) {
+     final (padding, borderRadius) = _subReplyDecoration(index, length);
+ 
+-    void showMore() => showModalBottomSheet(
++    void showMore() => showGlassModalBottomSheet(
+       context: context,
+       useSafeArea: true,
+       isScrollControlled: true,
+@@ -1143,7 +1144,7 @@ class ReplyItemGrpc extends StatelessWidget {
+                 context: context,
+                 builder: (context) {
+                   final colorScheme = ColorScheme.of(context);
+-                  return AlertDialog(
++                  return GlassAlertDialog(
+                     title: const Text('删除评论'),
+                     content: Text.rich(
+                       TextSpan(
+diff --git a/lib/pages/video/send_danmaku/view.dart b/lib/pages/video/send_danmaku/view.dart
+index 9649427..db56dcf 100644
+--- a/lib/pages/video/send_danmaku/view.dart
++++ b/lib/pages/video/send_danmaku/view.dart
+@@ -18,6 +18,7 @@ import 'package:flutter/services.dart' show LengthLimitingTextInputFormatter;
+ import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
+ import 'package:get/get.dart';
+ import 'package:material_ui/material_ui.dart';
++import 'package:PiliPlus/common/widgets/liquid_glass/liquid_glass.dart';
+ 
+ class SendDanmakuPanel extends CommonTextPubPage {
+   // video
+@@ -412,7 +413,7 @@ class _SendDanmakuPanelState extends CommonTextPubPageState<SendDanmakuPanel> {
+   void _showColorPicker() {
+     showDialog(
+       context: context,
+-      builder: (context) => AlertDialog(
++      builder: (context) => GlassAlertDialog(
+         clipBehavior: Clip.hardEdge,
+         contentPadding: const EdgeInsets.symmetric(vertical: 16),
+         title: const Text('Color Picker'),
+diff --git a/lib/pages/video/view.dart b/lib/pages/video/view.dart
+index 0a093a8..9794662 100644
+--- a/lib/pages/video/view.dart
++++ b/lib/pages/video/view.dart
+@@ -84,6 +84,7 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+ import 'package:get/get.dart';
+ import 'package:material_ui/material_ui.dart';
+ import 'package:screen_brightness_platform_interface/screen_brightness_platform_interface.dart';
++import 'package:PiliPlus/common/widgets/liquid_glass/liquid_glass.dart';
+ 
+ const _kIconShaows = [Shadow(blurRadius: 1.5, color: Colors.black)];
+ 
+@@ -1079,7 +1080,7 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
+     return const SizedBox.shrink();
+   });
+ 
+-  Widget _moreBtn(Color color, {List<Shadow>? shadows}) => PopupMenuButton(
++  Widget _moreBtn(Color color, {List<Shadow>? shadows}) => GlassPopupMenuButton(
+     icon: Icon(
+       size: 22,
+       Icons.more_vert,
+diff --git a/lib/pages/video/widgets/header_control.dart b/lib/pages/video/widgets/header_control.dart
+index 8f66ad1..8dd2110 100644
+--- a/lib/pages/video/widgets/header_control.dart
++++ b/lib/pages/video/widgets/header_control.dart
+@@ -63,6 +63,7 @@ import 'package:get/get.dart';
+ import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
+ import 'package:material_ui/material_ui.dart' hide showBottomSheet;
+ import 'package:media_kit/media_kit.dart' show NativePlayer;
++import 'package:PiliPlus/common/widgets/liquid_glass/liquid_glass.dart';
+ 
+ class HeaderControl extends StatefulWidget {
+   const HeaderControl({
+@@ -669,7 +670,7 @@ class HeaderControlState extends State<HeaderControl>
+       builder: (context) {
+         final state = player.state;
+         final colorScheme = ColorScheme.of(context);
+-        return AlertDialog(
++        return GlassAlertDialog(
+           title: const Text('播放信息'),
+           contentPadding: const EdgeInsets.only(top: 16),
+           content: Material(
+@@ -1018,7 +1019,7 @@ class HeaderControlState extends State<HeaderControl>
+         SubtitleFormat format = .vtt;
+         final subtitles = videoDetailCtr.subtitles;
+         final secondary = ColorScheme.of(context).secondary;
+-        return SimpleDialog(
++        return GlassSimpleDialog(
+           clipBehavior: .hardEdge,
+           contentPadding: const .only(bottom: 12),
+           titlePadding: const .fromLTRB(20, 20, 20, 12),
+@@ -1027,7 +1028,7 @@ class HeaderControlState extends State<HeaderControl>
+               const Expanded(child: Text('保存字幕')),
+               const Text('格式: ', style: TextStyle(fontSize: 14)),
+               Builder(
+-                builder: (context) => PopupMenuButton<SubtitleFormat>(
++                builder: (context) => GlassPopupMenuButton<SubtitleFormat>(
+                   tooltip: '',
+                   initialValue: format,
+                   onSelected: (value) {
+diff --git a/lib/pages/webview/view.dart b/lib/pages/webview/view.dart
+index 6a7f420..24501a4 100644
+--- a/lib/pages/webview/view.dart
++++ b/lib/pages/webview/view.dart
+@@ -25,6 +25,7 @@ import 'package:material_ui/material_ui.dart';
+ import 'package:webview_all_linux/webview_all_linux.dart';
+ import 'package:webview_platform_interface/webview_platform_interface.dart'
+     hide WebResourceResponse;
++import 'package:PiliPlus/common/widgets/liquid_glass/liquid_glass.dart';
+ 
+ final _prefixRegex = RegExp(r'^(?!(https?://))\S+://', caseSensitive: false);
+ 
+@@ -97,7 +98,7 @@ class _WebviewPageState extends State<WebviewPage> with RouteAware {
+ 
+   List<Widget> get _actions {
+     return [
+-      PopupMenuButton<WebviewMenuItem>(
++      GlassPopupMenuButton<WebviewMenuItem>(
+         onSelected: _handleMenuItem,
+         itemBuilder: (context) => <PopupMenuEntry<WebviewMenuItem>>[
+           ...WebviewMenuItem.values
+@@ -456,7 +457,7 @@ document.styleSheets[0].insertRule('#app__display-area > div.control-panel {disp
+                               if (kDebugMode) debugPrint(e.toString());
+                             }
+                             final url = request.url.toString();
+-                            return AlertDialog(
++                            return GlassAlertDialog(
+                               title: Text(
+                                 '下载文件: $suggestedFilename ?',
+                                 style: const TextStyle(fontSize: 18),
+diff --git a/lib/pages/whisper/view.dart b/lib/pages/whisper/view.dart
+index 16ba4e3..7d9ea7f 100644
+--- a/lib/pages/whisper/view.dart
++++ b/lib/pages/whisper/view.dart
+@@ -14,6 +14,7 @@ import 'package:PiliPlus/utils/theme_utils.dart';
+ import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
+ import 'package:get/get.dart';
+ import 'package:material_ui/material_ui.dart';
++import 'package:PiliPlus/common/widgets/liquid_glass/liquid_glass.dart';
+ 
+ class WhisperPage extends StatefulWidget {
+   const WhisperPage({super.key});
+@@ -72,7 +73,7 @@ class _WhisperPageState extends State<WhisperPage> {
+           Obx(() {
+             final threeDotItems = _controller.threeDotItems.value;
+             if (threeDotItems != null && threeDotItems.isNotEmpty) {
+-              return PopupMenuButton(
++              return GlassPopupMenuButton(
+                 itemBuilder: (context) {
+                   return threeDotItems
+                       .map(
+diff --git a/lib/pages/whisper/widgets/item.dart b/lib/pages/whisper/widgets/item.dart
+index e87d944..998abb6 100644
+--- a/lib/pages/whisper/widgets/item.dart
++++ b/lib/pages/whisper/widgets/item.dart
+@@ -22,6 +22,7 @@ import 'package:flutter/foundation.dart' show kDebugMode;
+ import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
+ import 'package:get/get.dart';
+ import 'package:material_ui/material_ui.dart' hide ListTile;
++import 'package:PiliPlus/common/widgets/liquid_glass/liquid_glass.dart';
+ 
+ class WhisperSessionItem extends StatelessWidget {
+   const WhisperSessionItem({
+@@ -83,7 +84,7 @@ class WhisperSessionItem extends StatelessWidget {
+           : null,
+       onLongPress: () => showDialog(
+         context: context,
+-        builder: (_) => SimpleDialog(
++        builder: (_) => GlassSimpleDialog(
+           clipBehavior: .hardEdge,
+           contentPadding: const .symmetric(vertical: 12),
+           children: [
+@@ -127,7 +128,7 @@ class WhisperSessionItem extends StatelessWidget {
+         ),
+       ),
+       onSecondaryTapUp: PlatformUtils.isDesktop
+-          ? (details) => showMenu(
++          ? (details) => showGlassMenu(
+               context: context,
+               position: PageUtils.menuPosition(details.globalPosition),
+               items: <PopupMenuEntry<Never>>[
+diff --git a/lib/pages/whisper_block/view.dart b/lib/pages/whisper_block/view.dart
+index 7074188..aae8892 100644
+--- a/lib/pages/whisper_block/view.dart
++++ b/lib/pages/whisper_block/view.dart
+@@ -13,6 +13,7 @@ import 'package:flutter/services.dart' show LengthLimitingTextInputFormatter;
+ import 'package:flutter_svg/svg.dart';
+ import 'package:get/get.dart';
+ import 'package:material_ui/material_ui.dart';
++import 'package:PiliPlus/common/widgets/liquid_glass/liquid_glass.dart';
+ 
+ class WhisperBlockPage extends StatefulWidget {
+   const WhisperBlockPage({
+@@ -149,7 +150,7 @@ class _WhisperBlockPageState extends State<WhisperBlockPage> {
+ 
+   void _onAdd() {
+     String keyword = '';
+-    showModalBottomSheet(
++    showGlassModalBottomSheet(
+       context: context,
+       enableDrag: false,
+       useSafeArea: true,
+diff --git a/lib/pages/whisper_detail/view.dart b/lib/pages/whisper_detail/view.dart
+index 1947d0a..c9dddfc 100644
+--- a/lib/pages/whisper_detail/view.dart
++++ b/lib/pages/whisper_detail/view.dart
+@@ -31,6 +31,7 @@ import 'package:get/get.dart';
+ import 'package:image_picker/image_picker.dart';
+ import 'package:material_ui/material_ui.dart' hide TextField;
+ import 'package:mime/mime.dart';
++import 'package:PiliPlus/common/widgets/liquid_glass/liquid_glass.dart';
+ 
+ const _kMaxExtent = 625.0;
+ const _kConstraints = BoxConstraints(maxWidth: _kMaxExtent);
+@@ -192,7 +193,7 @@ class _WhisperDetailPageState
+   }
+ 
+   void _showMenu(Offset offset, int index, Msg item, bool isOwner) {
+-    showMenu(
++    showGlassMenu(
+       context: context,
+       position: PageUtils.menuPosition(offset),
+       items: [
+@@ -233,7 +234,7 @@ class _WhisperDetailPageState
+     Feedback.forLongPress(context);
+     showDialog(
+       context: context,
+-      builder: (context) => AlertDialog(
++      builder: (context) => GlassAlertDialog(
+         clipBehavior: Clip.hardEdge,
+         contentPadding: const EdgeInsets.symmetric(vertical: 12),
+         content: isOwner
+diff --git a/lib/pages/whisper_secondary/view.dart b/lib/pages/whisper_secondary/view.dart
+index c242f1a..16bf1e1 100644
+--- a/lib/pages/whisper_secondary/view.dart
++++ b/lib/pages/whisper_secondary/view.dart
+@@ -11,6 +11,7 @@ import 'package:PiliPlus/pages/whisper_secondary/controller.dart';
+ import 'package:PiliPlus/utils/extension/three_dot_ext.dart';
+ import 'package:get/get.dart';
+ import 'package:material_ui/material_ui.dart';
++import 'package:PiliPlus/common/widgets/liquid_glass/liquid_glass.dart';
+ 
+ class WhisperSecPage extends StatefulWidget {
+   const WhisperSecPage({
+@@ -47,7 +48,7 @@ class _WhisperSecPageState extends State<WhisperSecPage> {
+           Obx(() {
+             final threeDotItems = _controller.threeDotItems.value;
+             if (threeDotItems != null && threeDotItems.isNotEmpty) {
+-              return PopupMenuButton(
++              return GlassPopupMenuButton(
+                 itemBuilder: (context) {
+                   return threeDotItems
+                       .map(
+diff --git a/lib/pages/whisper_settings/view.dart b/lib/pages/whisper_settings/view.dart
+index 152ecc3..b7d2501 100644
+--- a/lib/pages/whisper_settings/view.dart
++++ b/lib/pages/whisper_settings/view.dart
+@@ -12,6 +12,7 @@ import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
+ import 'package:get/get.dart';
+ import 'package:material_ui/material_ui.dart';
+ import 'package:protobuf/protobuf.dart' show PbMap;
++import 'package:PiliPlus/common/widgets/liquid_glass/liquid_glass.dart';
+ 
+ class WhisperSettingsPage extends StatefulWidget {
+   const WhisperSettingsPage({
+@@ -84,7 +85,7 @@ class _WhisperSettingsPageState extends State<WhisperSettingsPage> {
+       String? selected;
+       showDialog(
+         context: context,
+-        builder: (context) => SimpleDialog(
++        builder: (context) => GlassSimpleDialog(
+           clipBehavior: Clip.hardEdge,
+           contentPadding: const EdgeInsets.symmetric(vertical: 12),
+           children: item.redirect.windowSelect.item.map(
+diff --git a/lib/plugin/pl_player/view/view.dart b/lib/plugin/pl_player/view/view.dart
+index ce8c288..2cafc5a 100644
+--- a/lib/plugin/pl_player/view/view.dart
++++ b/lib/plugin/pl_player/view/view.dart
+@@ -84,6 +84,7 @@ import 'package:material_design_icons_flutter/material_design_icons_flutter.dart
+ import 'package:material_ui/material_ui.dart';
+ import 'package:media_kit_video/media_kit_video.dart';
+ import 'package:screen_brightness_platform_interface/screen_brightness_platform_interface.dart';
++import 'package:PiliPlus/common/widgets/liquid_glass/liquid_glass.dart';
+ 
+ part 'widgets.dart';
+ 
+@@ -468,7 +469,7 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
+       BottomControlType.superResolution => Obx(
+         () {
+           final type = plPlayerController.superResolutionType.value;
+-          return PopupMenuButton<SuperResolutionType>(
++          return GlassPopupMenuButton<SuperResolutionType>(
+             tooltip: '超分辨率',
+             requestFocus: false,
+             initialValue: type,
+@@ -567,7 +568,7 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
+       BottomControlType.fit => Obx(
+         () {
+           final fit = plPlayerController.videoFit.value;
+-          return PopupMenuButton<VideoFitType>(
++          return GlassPopupMenuButton<VideoFitType>(
+             tooltip: '画面比例',
+             requestFocus: false,
+             initialValue: fit,
+@@ -606,7 +607,7 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
+         () {
+           final list = videoDetailController.languages.value;
+           if (list != null && list.isNotEmpty) {
+-            return PopupMenuButton<String>(
++            return GlassPopupMenuButton<String>(
+               tooltip: '翻译',
+               requestFocus: false,
+               initialValue: videoDetailController.currLang.value,
+@@ -652,7 +653,7 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
+         () {
+           if (videoDetailController.subtitles.isNotEmpty) {
+             final val = videoDetailController.vttSubtitlesIndex.value;
+-            return PopupMenuButton<int>(
++            return GlassPopupMenuButton<int>(
+               tooltip: '字幕',
+               requestFocus: false,
+               initialValue: val,
+@@ -709,7 +710,7 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
+ 
+       /// 播放速度
+       BottomControlType.speed => Obx(
+-        () => PopupMenuButton<double>(
++        () => GlassPopupMenuButton<double>(
+           tooltip: '倍速',
+           requestFocus: false,
+           initialValue: plPlayerController.playbackSpeed,
+@@ -746,7 +747,7 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
+         () {
+           final currentVideoQa = videoDetailController.currentVideoQa.value;
+           if (currentVideoQa == null) return const SizedBox.shrink();
+-          return PopupMenuButton<int>(
++          return GlassPopupMenuButton<int>(
+             tooltip: '画质',
+             requestFocus: false,
+             initialValue: currentVideoQa.code,
+@@ -2048,7 +2049,7 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
+     final success =
+         await showDialog<bool>(
+           context: context,
+-          builder: (context) => AlertDialog(
++          builder: (context) => GlassAlertDialog(
+             title: const Text('动态截图'),
+             content: Column(
+               spacing: 12,
+diff --git a/lib/services/shutdown_timer_service.dart b/lib/services/shutdown_timer_service.dart
+index 0f59b90..efe19ce 100644
+--- a/lib/services/shutdown_timer_service.dart
++++ b/lib/services/shutdown_timer_service.dart
+@@ -15,6 +15,7 @@ import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
+ import 'package:get/get_rx/src/rx_types/rx_types.dart';
+ import 'package:get/get_state_manager/src/rx_flutter/rx_obx_widget.dart';
+ import 'package:material_ui/material_ui.dart';
++import 'package:PiliPlus/common/widgets/liquid_glass/liquid_glass.dart';
+ 
+ const _kSqueeze = 1.25;
+ const _kItemExtent = 38.0;
+@@ -184,7 +185,7 @@ class ShutdownTimerService {
+ 
+     showDialog(
+       context: context,
+-      builder: (context) => AlertDialog(
++      builder: (context) => GlassAlertDialog(
+         contentPadding: const .fromLTRB(20, 6, 20, 0),
+         actionsPadding: const .fromLTRB(20, 0, 20, 16),
+         constraints: const .tightFor(width: 320, height: 320),
+diff --git a/lib/utils/image_utils.dart b/lib/utils/image_utils.dart
+index 357487f..ac4e55b 100644
+--- a/lib/utils/image_utils.dart
++++ b/lib/utils/image_utils.dart
+@@ -23,6 +23,7 @@ import 'package:material_ui/material_ui.dart';
+ import 'package:path/path.dart' as path;
+ import 'package:saver_gallery/saver_gallery.dart';
+ import 'package:share_plus/share_plus.dart';
++import 'package:PiliPlus/common/widgets/liquid_glass/liquid_glass.dart';
+ 
+ abstract final class ImageUtils {
+   static bool silentDownImg = Pref.silentDownImg;
+@@ -57,7 +58,7 @@ abstract final class ImageUtils {
+     if (status == PermissionStatus.denied ||
+         status == PermissionStatus.permanentlyDenied) {
+       SmartDialog.show(
+-        builder: (context) => AlertDialog(
++        builder: (context) => GlassAlertDialog(
+           title: const Text('提示'),
+           content: const Text('存储权限未授权'),
+           actions: [
+diff --git a/lib/utils/page_utils.dart b/lib/utils/page_utils.dart
+index b940ecd..734eba9 100644
+--- a/lib/utils/page_utils.dart
++++ b/lib/utils/page_utils.dart
+@@ -36,6 +36,7 @@ import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
+ import 'package:get/get.dart';
+ import 'package:material_ui/material_ui.dart';
+ import 'package:url_launcher/url_launcher.dart';
++import 'package:PiliPlus/common/widgets/liquid_glass/liquid_glass.dart';
+ 
+ abstract final class PageUtils {
+   static RelativeRect menuPosition(Offset offset) {
+@@ -95,7 +96,7 @@ abstract final class PageUtils {
+     }
+ 
+     if (context.mounted) {
+-      showModalBottomSheet(
++      showGlassModalBottomSheet(
+         context: context,
+         builder: (context) => SharePanel(
+           content: content,
+@@ -153,7 +154,7 @@ abstract final class PageUtils {
+     required BuildContext context,
+     required FavMixin ctr,
+   }) {
+-    showModalBottomSheet(
++    showGlassModalBottomSheet(
+       context: context,
+       useSafeArea: true,
+       isScrollControlled: true,
+diff --git a/lib/utils/reply_utils.dart b/lib/utils/reply_utils.dart
+index df95b09..7773387 100644
+--- a/lib/utils/reply_utils.dart
++++ b/lib/utils/reply_utils.dart
+@@ -18,6 +18,7 @@ import 'package:flutter/foundation.dart' show kDebugMode;
+ import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
+ import 'package:get/get.dart';
+ import 'package:material_ui/material_ui.dart';
++import 'package:PiliPlus/common/widgets/liquid_glass/liquid_glass.dart';
+ 
+ abstract final class ReplyUtils {
+   static void onCheckReply({
+@@ -138,7 +139,7 @@ abstract final class ReplyUtils {
+                 ),
+               ),
+           ];
+-          return AlertDialog(
++          return GlassAlertDialog(
+             title: Text.rich(
+               TextSpan(
+                 children: [
+diff --git a/lib/utils/request_utils.dart b/lib/utils/request_utils.dart
+index fab270a..298e9d9 100644
+--- a/lib/utils/request_utils.dart
++++ b/lib/utils/request_utils.dart
+@@ -41,6 +41,7 @@ import 'package:flutter/services.dart' show LengthLimitingTextInputFormatter;
+ import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
+ import 'package:get/get.dart';
+ import 'package:material_ui/material_ui.dart';
++import 'package:PiliPlus/common/widgets/liquid_glass/liquid_glass.dart';
+ 
+ abstract final class RequestUtils {
+   static Future<void> syncHistoryStatus() async {
+@@ -168,7 +169,7 @@ abstract final class RequestUtils {
+         String text = isSpecialFollowed ? '移除特别关注' : '加入特别关注';
+         showDialog(
+           context: context,
+-          builder: (context) => SimpleDialog(
++          builder: (context) => GlassSimpleDialog(
+             clipBehavior: Clip.hardEdge,
+             contentPadding: const EdgeInsets.symmetric(vertical: 12),
+             children: [
+@@ -191,7 +192,7 @@ abstract final class RequestUtils {
+               DialogOption(
+                 onPressed: () async {
+                   Get.back();
+-                  final result = await showModalBottomSheet<Set<int>>(
++                  final result = await showGlassModalBottomSheet<Set<int>>(
+                     context: context,
+                     useSafeArea: true,
+                     isScrollControlled: true,
+@@ -358,7 +359,7 @@ abstract final class RequestUtils {
+                     ),
+                   ),
+               ];
+-              return AlertDialog(
++              return GlassAlertDialog(
+                 title: Text.rich(
+                   TextSpan(
+                     children: [
+@@ -445,7 +446,7 @@ abstract final class RequestUtils {
+         showDialog(
+           context: context,
+           builder: (context) {
+-            return AlertDialog(
++            return GlassAlertDialog(
+               title: Text('${isCopy ? '复制' : '移动'}到'),
+               contentPadding: const EdgeInsets.only(top: 5),
+               content: SingleChildScrollView(
+@@ -608,7 +609,7 @@ abstract final class RequestUtils {
+       final show = !response.name.isNullOrEmpty;
+       showDialog(
+         context: Get.context!,
+-        builder: (context) => AlertDialog(
++        builder: (context) => GlassAlertDialog(
+           title: SelectionText(
+             show ? response.name! : response.rejectPage?.title ?? '',
+           ),
+diff --git a/lib/utils/update.dart b/lib/utils/update.dart
+index 7729631..e09162a 100644
+--- a/lib/utils/update.dart
++++ b/lib/utils/update.dart
+@@ -14,6 +14,7 @@ import 'package:dio/dio.dart';
+ import 'package:flutter/foundation.dart' show kDebugMode;
+ import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
+ import 'package:material_ui/material_ui.dart';
++import 'package:PiliPlus/common/widgets/liquid_glass/liquid_glass.dart';
+ 
+ abstract final class Update {
+   // 检查更新
+@@ -50,7 +51,7 @@ abstract final class Update {
+               onPressed: () => onDownload(data, ext: ext),
+               child: Text(text),
+             );
+-            return AlertDialog(
++            return GlassAlertDialog(
+               title: const Text('🎉 发现新版本 '),
+               content: SizedBox(
+                 height: 280,
+diff --git a/pubspec.lock b/pubspec.lock
+index e2efbea..7a75844 100644
+--- a/pubspec.lock
++++ b/pubspec.lock
+@@ -1093,6 +1093,14 @@ packages:
+       url: "https://pub.dev"
+     source: hosted
+     version: "6.1.0"
++  liquid_glass_shader:
++    dependency: "direct main"
++    description:
++      name: liquid_glass_shader
++      sha256: "5dd80481c782333651c3d55ce3255bf0331cba8062012e34f8e147d815d4fbe3"
++      url: "https://pub.dev"
++    source: hosted
++    version: "0.4.1"
+   list_counter:
+     dependency: transitive
+     description:
+diff --git a/pubspec.yaml b/pubspec.yaml
+index 05c1d23..d0b17ad 100644
+--- a/pubspec.yaml
++++ b/pubspec.yaml
+@@ -126,6 +126,7 @@ dependencies:
+   jni: ^1.0.0
+   json_annotation: ^4.11.0
+   live_photo_maker: ^0.0.6
++  liquid_glass_shader: ^0.4.1
+   logger: ^2.5.0
+   material_color_utilities: ^0.13.0
+   material_design_icons_flutter:
