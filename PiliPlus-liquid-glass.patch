@@ -184,10 +184,10 @@ index 485b362..74760fc 100644
          contentPadding: const EdgeInsets.symmetric(vertical: 16),
          titleTextStyle: theme.textTheme.bodyMedium,
 diff --git a/lib/common/widgets/floating_navigation_bar.dart b/lib/common/widgets/floating_navigation_bar.dart
-index aa4f84e..edc5360 100644
+index aa4f84e..a9d4784 100644
 --- a/lib/common/widgets/floating_navigation_bar.dart
 +++ b/lib/common/widgets/floating_navigation_bar.dart
-@@ -2,8 +2,11 @@
+@@ -2,15 +2,18 @@
  // Use of this source code is governed by a BSD-style license that can be
  // found in the LICENSE file.
  
@@ -199,10 +199,32 @@ index aa4f84e..edc5360 100644
  import 'package:material_ui/material_ui.dart';
  
  const double _kMaxLabelTextScaleFactor = 1.3;
-@@ -57,12 +60,78 @@ class FloatingNavigationBar extends StatelessWidget {
+ 
+ const _kNavigationHeight = 64.0;
+ const _kIndicatorHeight = _kNavigationHeight - 2 * _kIndicatorPaddingInt;
+-const _kIndicatorWidth = 86.0;
++const _kIndicatorWidth = 80.0;
+ const _kIndicatorPaddingInt = 4.0;
+ const _kIndicatorPadding = EdgeInsets.all(_kIndicatorPaddingInt);
+ const _kBorderRadius = BorderRadius.all(.circular(_kNavigationHeight / 2));
+@@ -38,6 +41,7 @@ class FloatingNavigationBar extends StatelessWidget {
+     this.labelTextStyle,
+     this.labelPadding,
+     this.bottomPadding = 8.0,
++    this.trailing,
+   }) : assert(destinations.length >= 2),
+        assert(0 <= selectedIndex && selectedIndex < destinations.length);
+ 
+@@ -57,12 +61,84 @@ class FloatingNavigationBar extends StatelessWidget {
    final EdgeInsetsGeometry? labelPadding;
    final double bottomPadding;
  
++  /// An optional action placed to the right of the bar.
++  ///
++  /// It is aligned with the bar and the whole row is centred by the parent,
++  /// so adding an action moves the bar left without unbalancing the layout.
++  final Widget? trailing;
++
 +  /// The normal height of the floating bar.
 +  static const double barHeight = _kNavigationHeight;
 +
@@ -278,7 +300,7 @@ index aa4f84e..edc5360 100644
    @override
    Widget build(BuildContext context) {
      final defaults = _NavigationBarDefaultsM3(context);
-@@ -73,60 +142,96 @@ class FloatingNavigationBar extends StatelessWidget {
+@@ -73,61 +149,186 @@ class FloatingNavigationBar extends StatelessWidget {
          navigationBarTheme.labelBehavior ??
          defaults.labelBehavior!;
  
@@ -290,27 +312,31 @@ index aa4f84e..edc5360 100644
 +
 +    Widget bar;
 +    if (useLiquidTabBar) {
-+      bar = LiquidTabBar(
-+        tabCount: destinations.length,
++      bar = _SelectionGuard(
 +        selectedIndex: selectedIndex,
 +        onSelected: onDestinationSelected ?? (_) {},
-+        metrics: const LiquidTabBarMetrics(
-+          thickness: _kNavigationHeight,
-+          tabExtent: _kIndicatorWidth,
-+          inset: _kIndicatorPaddingInt,
-+        ),
-+        shadows: const [
-+          BoxShadow(
-+            color: Color(0x29000000),
-+            blurRadius: 24,
-+            offset: Offset(0, 8),
++        builder: (onSelected) => LiquidTabBar(
++          tabCount: destinations.length,
++          selectedIndex: selectedIndex,
++          onSelected: onSelected,
++          metrics: const LiquidTabBarMetrics(
++            thickness: _kNavigationHeight,
++            tabExtent: _kIndicatorWidth,
++            inset: _kIndicatorPaddingInt,
 +          ),
-+        ],
-+        tabBuilder: (context, index, active) => _buildLiquidTab(
-+          context,
-+          glassDestinations[index],
-+          active,
-+          effectiveLabelBehavior,
++          shadows: const [
++            BoxShadow(
++              color: Color(0x29000000),
++              blurRadius: 24,
++              offset: Offset(0, 8),
++            ),
++          ],
++          tabBuilder: (context, index, active) => _buildLiquidTab(
++            context,
++            glassDestinations[index],
++            active,
++            effectiveLabelBehavior,
++          ),
 +        ),
 +      );
 +    } else {
@@ -365,12 +391,18 @@ index aa4f84e..edc5360 100644
 +      );
 +    }
 +
++    final nav = SizedBox(
++      height: _kNavigationHeight,
++      width: destinations.length * _kIndicatorWidth,
++      child: bar,
++    );
++
      return ViewSafeArea.horizontal(
        bottom: true,
        minBottom: bottomPadding,
-       child: SizedBox(
-         height: _kNavigationHeight,
-         width: destinations.length * _kIndicatorWidth,
+-      child: SizedBox(
+-        height: _kNavigationHeight,
+-        width: destinations.length * _kIndicatorWidth,
 -        child: DecoratedBox(
 -          decoration: ShapeDecoration(
 -            color: ElevationOverlay.applySurfaceTint(
@@ -415,14 +447,96 @@ index aa4f84e..edc5360 100644
 -                      },
 -                    ),
 -                  ),
--              ],
--            ),
++      child: trailing == null
++          ? nav
++          : Row(
++              mainAxisSize: MainAxisSize.min,
++              children: [
++                nav,
++                const SizedBox(width: 20),
++                trailing!,
+               ],
+             ),
 -          ),
 -        ),
-+        child: bar,
-       ),
+-      ),
++    );
++  }
++}
++
++class _SelectionGuard extends StatefulWidget {
++  const _SelectionGuard({
++    required this.selectedIndex,
++    required this.onSelected,
++    required this.builder,
++  });
++
++  final int selectedIndex;
++  final ValueChanged<int> onSelected;
++  final Widget Function(ValueChanged<int> onSelected) builder;
++
++  @override
++  State<_SelectionGuard> createState() => _SelectionGuardState();
++}
++
++class _SelectionGuardState extends State<_SelectionGuard> {
++  static const _dragThreshold = 4.0;
++
++  int? _pointer;
++  Offset? _downPosition;
++  bool _dragged = false;
++
++  void _onPointerDown(PointerDownEvent event) {
++    if (_pointer != null) return;
++    _pointer = event.pointer;
++    _downPosition = event.position;
++    _dragged = false;
++  }
++
++  void _onPointerMove(PointerMoveEvent event) {
++    if (event.pointer != _pointer || _downPosition == null || _dragged) {
++      return;
++    }
++    final delta = event.position - _downPosition!;
++    if (delta.distanceSquared > _dragThreshold * _dragThreshold) {
++      _dragged = true;
++    }
++  }
++
++  void _onPointerUp(PointerUpEvent event) {
++    if (event.pointer != _pointer) return;
++    _pointer = null;
++    _downPosition = null;
++  }
++
++  void _onPointerCancel(PointerCancelEvent event) {
++    if (event.pointer != _pointer) return;
++    _pointer = null;
++    _downPosition = null;
++    _dragged = false;
++  }
++
++  void _onSelected(int index) {
++    final dragged = _dragged;
++    _dragged = false;
++    // A slide that lands back on the current tab must not be treated as a
++    // double tap. A real tap on the current tab is still passed through.
++    if (dragged && index == widget.selectedIndex) return;
++    widget.onSelected(index);
++  }
++
++  @override
++  Widget build(BuildContext context) {
++    return Listener(
++      behavior: HitTestBehavior.translucent,
++      onPointerDown: _onPointerDown,
++      onPointerMove: _onPointerMove,
++      onPointerUp: _onPointerUp,
++      onPointerCancel: _onPointerCancel,
++      child: widget.builder(_onSelected),
      );
    }
+ }
 diff --git a/lib/common/widgets/image_grid/image_grid_view.dart b/lib/common/widgets/image_grid/image_grid_view.dart
 index 5026f0e..a6ede04 100644
 --- a/lib/common/widgets/image_grid/image_grid_view.dart
@@ -476,10 +590,10 @@ index 2f760da..19395f7 100644
        items: [
 diff --git a/lib/common/widgets/liquid_glass/glass_base.dart b/lib/common/widgets/liquid_glass/glass_base.dart
 new file mode 100644
-index 0000000..5a61644
+index 0000000..26ee505
 --- /dev/null
 +++ b/lib/common/widgets/liquid_glass/glass_base.dart
-@@ -0,0 +1,86 @@
+@@ -0,0 +1,115 @@
 +import 'package:flutter/foundation.dart';
 +import 'package:liquid_glass_shader/liquid_glass_shader.dart';
 +import 'package:material_ui/material_ui.dart';
@@ -496,6 +610,32 @@ index 0000000..5a61644
 +    Theme.of(context).brightness == Brightness.dark
 +    ? GlassThemeData.dark()
 +    : GlassThemeData.light();
++
++/// A copy of the current glass look with a theme-coloured tint.
++///
++/// The optics (edge refraction, frost and sheen) are preserved; only the
++/// translucent coat changes, so action buttons can follow the app's colour
++/// scheme without turning into a flat coloured Material.
++GlassLook tintedGlassLook(
++  BuildContext context,
++  Color tint, {
++  GlassStyle baseStyle = GlassStyle.clear,
++}) {
++  final base = glassThemeOf(context).look(baseStyle);
++  return GlassLook(
++    frost: base.frost,
++    fallbackFrost: base.fallbackFrost,
++    tint: tint,
++    band: base.band,
++    bend: base.bend,
++    dispersion: base.dispersion,
++    specular: base.specular,
++    sheen: base.sheen,
++    saturation: base.saturation,
++    diffusion: base.diffusion,
++    dim: base.dim,
++  );
++}
 +
 +BorderRadiusGeometry glassRadiusFromShape(
 +  ShapeBorder? shape, {
@@ -520,6 +660,7 @@ index 0000000..5a61644
 +    this.borderRadius,
 +    this.padding = EdgeInsets.zero,
 +    this.style = GlassStyle.regular,
++    this.look,
 +    this.shadows,
 +    this.enabled = true,
 +  });
@@ -528,6 +669,7 @@ index 0000000..5a61644
 +  final BorderRadiusGeometry? borderRadius;
 +  final EdgeInsetsGeometry padding;
 +  final GlassStyle style;
++  final GlassLook? look;
 +  final List<BoxShadow>? shadows;
 +  final bool enabled;
 +
@@ -547,6 +689,7 @@ index 0000000..5a61644
 +          borderRadius: borderRadius,
 +          padding: padding,
 +          style: style,
++          look: look,
 +          shadows: shadows,
 +          child: ConstrainedBox(
 +            constraints: minConstraints,
@@ -709,6 +852,138 @@ index 0000000..175076a
 +    sheetAnimationStyle: sheetAnimationStyle,
 +    requestFocus: requestFocus,
 +  );
++}
+diff --git a/lib/common/widgets/liquid_glass/glass_buttons.dart b/lib/common/widgets/liquid_glass/glass_buttons.dart
+new file mode 100644
+index 0000000..9b53215
+--- /dev/null
++++ b/lib/common/widgets/liquid_glass/glass_buttons.dart
+@@ -0,0 +1,126 @@
++import 'package:liquid_glass_shader/liquid_glass_shader.dart'
++    show GlassLook, GlassStyle;
++import 'package:material_ui/material_ui.dart';
++
++import 'package:PiliPlus/common/widgets/liquid_glass/glass_base.dart';
++
++/// A transparent glass frame around an existing icon button or menu button.
++///
++/// The child keeps its own tap handling and tooltip. On non-glass platforms
++/// this is a no-op so the original control keeps its appearance.
++class GlassButtonSurface extends StatelessWidget {
++  const GlassButtonSurface({
++    super.key,
++    required this.child,
++    this.borderRadius = const BorderRadius.all(Radius.circular(17)),
++    this.shadows = const [
++      BoxShadow(
++        color: Color(0x1F000000),
++        blurRadius: 12,
++        offset: Offset(0, 3),
++      ),
++    ],
++  });
++
++  final Widget child;
++  final BorderRadiusGeometry borderRadius;
++  final List<BoxShadow>? shadows;
++
++  @override
++  Widget build(BuildContext context) {
++    if (!liquidGlassEnabled) {
++      return child;
++    }
++    return PiliGlass(
++      style: GlassStyle.clear,
++      borderRadius: borderRadius,
++      shadows: shadows,
++      child: Material(
++        type: MaterialType.transparency,
++        borderRadius: borderRadius,
++        clipBehavior: Clip.antiAlias,
++        child: child,
++      ),
++    );
++  }
++}
++
++/// A round glass button with an icon and an optional tooltip.
++///
++/// Unlike [GlassButtonSurface], this owns the button semantics. It is used
++/// where the button is created from scratch (for example the home search
++/// action or the theme-tinted reply action).
++class GlassIconButton extends StatelessWidget {
++  const GlassIconButton({
++    super.key,
++    required this.icon,
++    required this.onPressed,
++    this.size = 56,
++    this.iconSize = 26,
++    this.borderRadius,
++    this.style = GlassStyle.regular,
++    this.look,
++    this.iconColor,
++    this.fallbackColor,
++    this.tooltip,
++    this.semanticLabel,
++    this.shadows = const [
++      BoxShadow(
++        color: Color(0x29000000),
++        blurRadius: 18,
++        offset: Offset(0, 6),
++      ),
++    ],
++  });
++
++  final IconData icon;
++  final VoidCallback? onPressed;
++  final double size;
++  final double iconSize;
++  final BorderRadiusGeometry? borderRadius;
++  final GlassStyle style;
++  final GlassLook? look;
++  final Color? iconColor;
++  final Color? fallbackColor;
++  final String? tooltip;
++  final String? semanticLabel;
++  final List<BoxShadow>? shadows;
++
++  @override
++  Widget build(BuildContext context) {
++    final colorScheme = ColorScheme.of(context);
++    final radius = borderRadius ?? BorderRadius.circular(size / 2);
++    final shape = RoundedRectangleBorder(borderRadius: radius);
++    final button = PiliGlass(
++      borderRadius: radius,
++      style: style,
++      look: look,
++      shadows: shadows,
++      child: Material(
++        type: liquidGlassEnabled
++            ? MaterialType.transparency
++            : MaterialType.canvas,
++        color: liquidGlassEnabled
++            ? Colors.transparent
++            : fallbackColor ?? colorScheme.surfaceContainerHigh,
++        elevation: liquidGlassEnabled ? 0 : 2,
++        shape: shape,
++        clipBehavior: Clip.antiAlias,
++        child: InkWell(
++          customBorder: shape,
++          onTap: onPressed,
++          child: SizedBox.square(
++            dimension: size,
++            child: Icon(
++              icon,
++              size: iconSize,
++              color: iconColor ?? colorScheme.onSurface,
++              semanticLabel: semanticLabel,
++            ),
++          ),
++        ),
++      ),
++    );
++    return tooltip == null ? button : Tooltip(message: tooltip!, child: button);
++  }
 +}
 diff --git a/lib/common/widgets/liquid_glass/glass_dialog.dart b/lib/common/widgets/liquid_glass/glass_dialog.dart
 new file mode 100644
@@ -1237,10 +1512,10 @@ index 0000000..0337273
 +}
 diff --git a/lib/common/widgets/liquid_glass/glass_menu.dart b/lib/common/widgets/liquid_glass/glass_menu.dart
 new file mode 100644
-index 0000000..76eb207
+index 0000000..80431b1
 --- /dev/null
 +++ b/lib/common/widgets/liquid_glass/glass_menu.dart
-@@ -0,0 +1,674 @@
+@@ -0,0 +1,675 @@
 +import 'package:flutter/foundation.dart';
 +import 'package:flutter/services.dart';
 +import 'package:material_ui/material_ui.dart';
@@ -1323,10 +1598,11 @@ index 0000000..76eb207
 +    routeSettings: routeSettings,
 +    requestFocus: requestFocus,
 +    transitionBuilder: (context, animation, secondaryAnimation, child) {
-+      return FadeTransition(
-+        opacity: animation.drive(CurveTween(curve: Curves.easeOut)),
-+        child: child,
-+      );
++      // Keep the glass panel fully opaque while it scales in. A route-wide
++      // fade made the tinted glass look delayed behind the menu text,
++      // especially on busy video backgrounds. The scale animation in the page
++      // builder still provides the opening motion.
++      return child;
 +    },
 +    pageBuilder: (context, animation, secondaryAnimation) {
 +      final mediaQuery = MediaQuery.of(context);
@@ -1917,11 +2193,12 @@ index 0000000..76eb207
 +}
 diff --git a/lib/common/widgets/liquid_glass/liquid_glass.dart b/lib/common/widgets/liquid_glass/liquid_glass.dart
 new file mode 100644
-index 0000000..10bf258
+index 0000000..86583d0
 --- /dev/null
 +++ b/lib/common/widgets/liquid_glass/liquid_glass.dart
-@@ -0,0 +1,4 @@
+@@ -0,0 +1,5 @@
 +export 'glass_base.dart';
++export 'glass_buttons.dart';
 +export 'glass_bottom_sheet.dart';
 +export 'glass_dialog.dart';
 +export 'glass_menu.dart';
@@ -2892,35 +3169,102 @@ index 85958f8..98c9a07 100644
                  tooltip: '功能菜单',
                  icon: Icon(
 diff --git a/lib/pages/home/view.dart b/lib/pages/home/view.dart
-index 70ffbc9..d751d41 100644
+index 70ffbc9..a349f26 100644
 --- a/lib/pages/home/view.dart
 +++ b/lib/pages/home/view.dart
-@@ -1,6 +1,8 @@
+@@ -1,6 +1,7 @@
  import 'package:PiliPlus/common/style.dart';
  import 'package:PiliPlus/common/widgets/custom_height_widget.dart';
  import 'package:PiliPlus/common/widgets/image/network_img_layer.dart';
-+import 'package:PiliPlus/common/widgets/floating_navigation_bar.dart';
 +import 'package:PiliPlus/common/widgets/liquid_glass/liquid_glass.dart';
  import 'package:PiliPlus/common/widgets/scroll_physics.dart' show tabBarView;
  import 'package:PiliPlus/pages/common/common_page.dart';
  import 'package:PiliPlus/pages/home/controller.dart';
-@@ -22,6 +24,7 @@ class HomePage extends StatefulWidget {
- class _HomePageState extends CommonPageState<HomePage>
-     with AutomaticKeepAliveClientMixin {
-   late ColorScheme _colorScheme;
-+  static const _searchFabSize = 52.0;
-   final _homeController = Get.putOrFind(HomeController.new);
-   final _mainController = Get.find<MainController>();
- 
-@@ -40,6 +43,7 @@ class _HomePageState extends CommonPageState<HomePage>
+@@ -40,44 +41,77 @@ class _HomePageState extends CommonPageState<HomePage>
    @override
    Widget build(BuildContext context) {
      super.build(context);
 +    final isPortrait = MediaQuery.isPortraitOf(context);
      Widget tabBar;
      if (_homeController.tabs.length > 1) {
++      final glass = liquidGlassEnabled;
++      final tabs = TabBar(
++        controller: _homeController.tabController,
++        tabs: _homeController.tabs.map((e) => Tab(text: e.label)).toList(),
++        isScrollable: true,
++        dividerColor: Colors.transparent,
++        dividerHeight: 0,
++        splashBorderRadius: Style.mdRadius,
++        tabAlignment: TabAlignment.center,
++        indicator: glass
++            ? BoxDecoration(
++                color: _colorScheme.primary.withValues(alpha: 0.14),
++                borderRadius: BorderRadius.circular(17),
++              )
++            : null,
++        indicatorSize: glass ? TabBarIndicatorSize.tab : null,
++        indicatorPadding: glass
++            ? const EdgeInsets.symmetric(vertical: 5, horizontal: 4)
++            : EdgeInsets.zero,
++        onTap: (_) {
++          feedBack();
++          if (!_homeController.tabController.indexIsChanging) {
++            _homeController.animateToTop();
++          }
++        },
++      );
++      final tabContent = glass
++          ? PiliGlass(
++              borderRadius: BorderRadius.circular(21),
++              shadows: const [
++                BoxShadow(
++                  color: Color(0x1F000000),
++                  blurRadius: 16,
++                  offset: Offset(0, 4),
++                ),
++              ],
++              child: Material(
++                type: MaterialType.transparency,
++                child: tabs,
++              ),
++            )
++          : tabs;
        tabBar = Padding(
-@@ -74,10 +78,9 @@ class _HomePageState extends CommonPageState<HomePage>
+         padding: const EdgeInsets.only(top: 4),
+         child: SizedBox(
+           height: 42,
+           width: double.infinity,
+-          child: TabBar(
+-            controller: _homeController.tabController,
+-            tabs: _homeController.tabs.map((e) => Tab(text: e.label)).toList(),
+-            isScrollable: true,
+-            dividerColor: Colors.transparent,
+-            dividerHeight: 0,
+-            splashBorderRadius: Style.mdRadius,
+-            tabAlignment: TabAlignment.center,
+-            onTap: (_) {
+-              feedBack();
+-              if (!_homeController.tabController.indexIsChanging) {
+-                _homeController.animateToTop();
+-              }
+-            },
+-          ),
++          child: glass
++              ? Padding(
++                  padding: const EdgeInsets.symmetric(horizontal: 10),
++                  child: tabContent,
++                )
++              : tabContent,
+         ),
+       );
+       if (_homeController.hideTopBar &&
+           _mainController.barHideType == .instant) {
+         tabBar = Material(
+-          color: _colorScheme.surface,
++          color: glass ? Colors.transparent : _colorScheme.surface,
+           child: tabBar,
+         );
+       }
      } else {
        tabBar = const SizedBox(height: 6);
      }
@@ -2933,16 +3277,10 @@ index 70ffbc9..d751d41 100644
          tabBar,
          Expanded(
            child: onBuild(
-@@ -89,17 +92,55 @@ class _HomePageState extends CommonPageState<HomePage>
+@@ -89,17 +123,73 @@ class _HomePageState extends CommonPageState<HomePage>
          ),
        ],
      );
-+    if (!_mainController.useSideBar && isPortrait) {
-+      return Stack(
-+        fit: StackFit.expand,
-+        children: [content, _buildSearchFab(context)],
-+      );
-+    }
 +    return content;
 +  }
 +
@@ -2978,6 +3316,29 @@ index 70ffbc9..d751d41 100644
 +        ),
 +      ),
 +    );
++  }
++
++  Widget _buildGreeting() {
++    final hour = DateTime.now().hour;
++    final greeting = hour >= 5 && hour < 11
++        ? '早上好'
++        : hour >= 11 && hour < 13
++        ? '中午好'
++        : hour >= 13 && hour < 18
++        ? '下午好'
++        : hour >= 18 && hour < 23
++        ? '晚上好'
++        : '夜深了，该睡了';
++    return Text(
++      greeting,
++      maxLines: 1,
++      overflow: TextOverflow.ellipsis,
++      style: TextStyle(
++        fontSize: 20,
++        fontWeight: FontWeight.w600,
++        color: _colorScheme.onSurface,
++      ),
++    );
    }
  
    Widget customAppBar() {
@@ -2987,14 +3348,14 @@ index 70ffbc9..d751d41 100644
 -        searchBar(),
 -        const SizedBox(width: 4),
 -        msgBadge(_mainController),
--        const SizedBox(width: 8),
++        Expanded(child: _buildGreeting()),
+         const SizedBox(width: 8),
 -        userAvatar(colorScheme: _colorScheme, mainController: _mainController),
-+        const Spacer(),
 +        _buildUserCenter(),
        ],
      );
      if (_homeController.hideTopBar) {
-@@ -142,46 +183,86 @@ class _HomePageState extends CommonPageState<HomePage>
+@@ -142,57 +232,13 @@ class _HomePageState extends CommonPageState<HomePage>
      );
    }
  
@@ -3003,77 +3364,10 @@ index 70ffbc9..d751d41 100644
 -    return Expanded(
 -      child: SizedBox(
 -        height: 44,
-+  void _openSearch() {
-+    Get.toNamed(
-+      '/search',
-+      parameters: _homeController.enableSearchWord
-+          ? {'hintText': _homeController.defaultSearch.value}
-+          : null,
-+    );
-+  }
-+
-+  Positioned _buildSearchFab(BuildContext context) {
-+    const buttonSize = _searchFabSize;
-+    const sideRight = 8.0;
-+    const sideGap = 6.0;
-+    final navCount = _mainController.navigationBars.length;
-+    final hasBottomNav = _mainController.useBottomNav && navCount > 1;
-+    final isFloating = hasBottomNav && _mainController.floatingNavBar;
-+    final screenWidth = MediaQuery.sizeOf(context).width;
-+    final sideRoom = isFloating
-+        ? (screenWidth - FloatingNavigationBar.widthFor(navCount)) / 2
-+        : 0.0;
-+    final besideNav =
-+        isFloating && sideRoom >= buttonSize + sideRight + sideGap;
-+    final safeBottom = MediaQuery.viewPaddingOf(context).bottom;
-+    final double bottom;
-+    final double right;
-+    if (besideNav) {
-+      bottom =
-+          safeBottom +
-+          FloatingNavigationBar.defaultBottomPadding +
-+          (FloatingNavigationBar.barHeight - buttonSize) / 2;
-+      right = sideRight;
-+    } else if (isFloating) {
-+      bottom =
-+          safeBottom +
-+          FloatingNavigationBar.defaultBottomPadding +
-+          FloatingNavigationBar.barHeight +
-+          12;
-+      right = 16;
-+    } else if (hasBottomNav) {
-+      bottom = safeBottom + 96;
-+      right = 16;
-+    } else {
-+      bottom = safeBottom + 16;
-+      right = 16;
-+    }
-+
-+    return Positioned(
-+      right: right,
-+      bottom: bottom,
-+      child: PiliGlass(
-+        borderRadius: BorderRadius.circular(buttonSize / 2),
-+        shadows: const [
-+          BoxShadow(
-+            color: Color(0x29000000),
-+            blurRadius: 20,
-+            offset: Offset(0, 7),
-+          ),
-+        ],
-         child: Material(
+-        child: Material(
 -          borderRadius: borderRadius,
 -          color: _colorScheme.onSecondaryContainer.withValues(alpha: 0.05),
-+          type: liquidGlassEnabled
-+              ? MaterialType.transparency
-+              : MaterialType.canvas,
-+          color: liquidGlassEnabled
-+              ? Colors.transparent
-+              : _colorScheme.surfaceContainerHigh,
-+          shape: const CircleBorder(),
-+          elevation: liquidGlassEnabled ? 0 : 2,
-+          clipBehavior: Clip.antiAlias,
-           child: InkWell(
+-          child: InkWell(
 -            borderRadius: borderRadius,
 -            splashColor: _colorScheme.primaryContainer.withValues(
 -              alpha: 0.3,
@@ -3105,21 +3399,15 @@ index 70ffbc9..d751d41 100644
 -                ),
 -                const SizedBox(width: 5),
 -              ],
-+            customBorder: const CircleBorder(),
-+            onTap: _openSearch,
-+            child: SizedBox(
-+              width: buttonSize,
-+              height: buttonSize,
-+              child: Icon(
-+                Icons.search_outlined,
-+                size: 26,
-+                color: _colorScheme.onSurface,
-+                semanticLabel: '搜索',
-+              ),
-             ),
-           ),
-         ),
-@@ -193,6 +274,7 @@ class _HomePageState extends CommonPageState<HomePage>
+-            ),
+-          ),
+-        ),
+-      ),
+-    );
+-  }
++
+ }
+ 
  Widget userAvatar({
    required ColorScheme colorScheme,
    required MainController mainController,
@@ -3127,7 +3415,7 @@ index 70ffbc9..d751d41 100644
  }) {
    return Semantics(
      label: "我的",
-@@ -252,7 +334,9 @@ Widget userAvatar({
+@@ -252,7 +298,9 @@ Widget userAvatar({
              tooltip: '点击登录',
              style: IconButton.styleFrom(
                padding: .zero,
@@ -3486,6 +3774,81 @@ index c7cfbe9..18d5701 100644
                        padding: EdgeInsets.zero,
                        tooltip:
                            '选择国际冠码，'
+diff --git a/lib/pages/main/view.dart b/lib/pages/main/view.dart
+index e489f34..e44a6ec 100644
+--- a/lib/pages/main/view.dart
++++ b/lib/pages/main/view.dart
+@@ -4,6 +4,7 @@ import 'package:PiliPlus/common/style.dart';
+ import 'package:PiliPlus/common/widgets/floating_navigation_bar.dart';
+ import 'package:PiliPlus/common/widgets/flutter/pop_scope.dart';
+ import 'package:PiliPlus/common/widgets/image/network_img_layer.dart';
++import 'package:PiliPlus/common/widgets/liquid_glass/liquid_glass.dart';
+ import 'package:PiliPlus/common/widgets/main_layout.dart';
+ import 'package:PiliPlus/common/widgets/route_aware_mixin.dart';
+ import 'package:PiliPlus/models/common/nav_bar_config.dart';
+@@ -156,6 +157,7 @@ class _MainAppState extends PopScopeState<MainApp>
+           () => FloatingNavigationBar(
+             onDestinationSelected: _mainController.setIndex,
+             selectedIndex: _mainController.selectedIndex.value,
++            trailing: _buildSearchButton(),
+             destinations: _mainController.navigationBars
+                 .map(
+                   (e) => FloatingNavigationDestination(
+@@ -234,6 +236,24 @@ class _MainAppState extends PopScopeState<MainApp>
+     return bottomNav;
+   }
+ 
++  void _openSearch() {
++    final home = _mainController.homeController;
++    final hint = home.enableSearchWord ? home.defaultSearch.value : null;
++    Get.toNamed(
++      '/search',
++      parameters: hint == null ? null : {'hintText': hint},
++    );
++  }
++
++  Widget _buildSearchButton() => GlassIconButton(
++    icon: Icons.search_outlined,
++    size: FloatingNavigationBar.barHeight,
++    iconSize: 30,
++    iconColor: _colorScheme.onSurface,
++    tooltip: '搜索视频',
++    onPressed: _openSearch,
++  );
++
+   Widget _sideBar() {
+     if (_mainController.navigationBars.length > 1) {
+       if (MediaQuery.isTabletOf(context) && _mainController.optTabletNav) {
+@@ -367,6 +387,29 @@ class _MainAppState extends PopScopeState<MainApp>
+       ),
+     );
+ 
++    final hasFloatingSearch =
++        _mainController.floatingNavBar &&
++        _mainController.navigationBars.length > 1;
++    if (_mainController.useBottomNav && !hasFloatingSearch) {
++      final hasBottomNav =
++          _mainController.useBottomNav &&
++          _mainController.navigationBars.length > 1;
++      final bottom =
++          MediaQuery.viewPaddingOf(context).bottom +
++          (hasBottomNav ? 96.0 : 16.0);
++      child = Stack(
++        fit: StackFit.expand,
++        children: [
++          child,
++          Positioned(
++            right: 16,
++            bottom: bottom,
++            child: _buildSearchButton(),
++          ),
++        ],
++      );
++    }
++
+     if (PlatformUtils.isMobile) {
+       return AnnotatedRegion<SystemUiOverlayStyle>(
+         value: SystemUiOverlayStyle(
 diff --git a/lib/pages/member/controller.dart b/lib/pages/member/controller.dart
 index ffc1c9d..35ee98e 100644
 --- a/lib/pages/member/controller.dart
@@ -3793,7 +4156,7 @@ index c56a28e..7f896d4 100644
          child: SizedBox.square(
            dimension: width,
 diff --git a/lib/pages/search/view.dart b/lib/pages/search/view.dart
-index fa1d9ce..84141d2 100644
+index fa1d9ce..8e2f208 100644
 --- a/lib/pages/search/view.dart
 +++ b/lib/pages/search/view.dart
 @@ -2,6 +2,7 @@ import 'dart:convert';
@@ -3823,7 +4186,7 @@ index fa1d9ce..84141d2 100644
                if (_searchController.searchSuggestion) _buildSearchSuggest(),
                if (isPortrait) ...[
                  ?trending,
-@@ -84,12 +93,36 @@ class _SearchPageState extends State<SearchPage> {
+@@ -84,12 +93,41 @@ class _SearchPageState extends State<SearchPage> {
    }
  
    PreferredSizeWidget get _buildAppBar => AppBar(
@@ -3846,21 +4209,26 @@ index fa1d9ce..84141d2 100644
 +    elevation: liquidGlassEnabled ? 0 : null,
 +    scrolledUnderElevation: liquidGlassEnabled ? 0 : null,
 +    flexibleSpace: liquidGlassEnabled
-+        ? PiliGlass(
-+            borderRadius: const BorderRadius.vertical(
-+              bottom: Radius.circular(18),
-+            ),
-+            shadows: const [
-+              BoxShadow(
-+                color: Color(0x1F000000),
-+                blurRadius: 18,
-+                offset: Offset(0, 6),
++        ? Column(
++            mainAxisSize: MainAxisSize.min,
++            crossAxisAlignment: CrossAxisAlignment.stretch,
++            children: [
++              SizedBox(height: MediaQuery.paddingOf(context).top),
++              const PiliGlass(
++                borderRadius: BorderRadius.all(Radius.circular(18)),
++                shadows: [
++                  BoxShadow(
++                    color: Color(0x1F000000),
++                    blurRadius: 18,
++                    offset: Offset(0, 6),
++                  ),
++                ],
++                child: SizedBox(
++                  width: double.infinity,
++                  height: kToolbarHeight,
++                ),
 +              ),
 +            ],
-+            child: SizedBox(
-+              width: double.infinity,
-+              height: MediaQuery.paddingOf(context).top + kToolbarHeight,
-+            ),
 +          )
 +        : null,
      actions: [
@@ -4029,7 +4397,7 @@ index edcfd43..7984124 100644
        content: TextField(
          maxLength: 6,
 diff --git a/lib/pages/setting/models/model.dart b/lib/pages/setting/models/model.dart
-index fa4b334..d949921 100644
+index fa4b334..ed79ab6 100644
 --- a/lib/pages/setting/models/model.dart
 +++ b/lib/pages/setting/models/model.dart
 @@ -9,6 +9,7 @@ import 'package:flutter/services.dart' show FilteringTextInputFormatter;
@@ -4040,7 +4408,39 @@ index fa4b334..d949921 100644
  
  @immutable
  sealed class SettingsModel {
-@@ -227,7 +228,7 @@ SettingsModel getBanWordModel({
+@@ -112,6 +113,7 @@ class NormalModel extends SettingsModel {
+   final ValueGetter<String>? getSubtitle;
+   final Widget Function(ThemeData theme)? getTrailing;
+   final void Function(BuildContext context, VoidCallback setState)? onTap;
++  final bool glassRow;
+ 
+   const NormalModel({
+     super.subtitle,
+@@ -123,6 +125,7 @@ class NormalModel extends SettingsModel {
+     this.getSubtitle,
+     this.getTrailing,
+     this.onTap,
++    this.glassRow = false,
+   }) : assert(title != null || getTitle != null);
+ 
+   const NormalModel.split({
+@@ -134,6 +137,7 @@ class NormalModel extends SettingsModel {
+     this.getTitle,
+     this.getSubtitle,
+     this.getTrailing,
++    this.glassRow = false,
+   }) : onTap = null,
+        assert(title != null || getTitle != null);
+ 
+@@ -153,6 +157,7 @@ class NormalModel extends SettingsModel {
+     onTap: onTap,
+     contentPadding: contentPadding,
+     titleStyle: titleStyle,
++    glassRow: glassRow,
+   );
+ }
+ 
+@@ -227,7 +232,7 @@ SettingsModel getBanWordModel({
        String editValue = banWord;
        showDialog(
          context: context,
@@ -4049,7 +4449,7 @@ index fa4b334..d949921 100644
            constraints: Style.dialogFixedConstraints,
            title: Text(title),
            content: Column(
-@@ -320,7 +321,7 @@ SettingsModel getVideoFilterSelectModel({
+@@ -320,7 +325,7 @@ SettingsModel getVideoFilterSelectModel({
            String valueStr = '';
            await showDialog(
              context: context,
@@ -4140,7 +4540,7 @@ index 23515c3..f901fcd 100644
        content: TextFormField(
          autofocus: true,
 diff --git a/lib/pages/setting/models/style_settings.dart b/lib/pages/setting/models/style_settings.dart
-index 1f6f86d..f23e771 100644
+index 1f6f86d..ed8b130 100644
 --- a/lib/pages/setting/models/style_settings.dart
 +++ b/lib/pages/setting/models/style_settings.dart
 @@ -49,6 +49,7 @@ import 'package:get/get.dart';
@@ -4178,8 +4578,24 @@ index 1f6f86d..f23e771 100644
        clipBehavior: Clip.hardEdge,
        contentPadding: const EdgeInsets.symmetric(vertical: 16),
        title: const Text('Color Picker'),
+@@ -876,6 +877,7 @@ NormalModel _useSSDModel() {
+   return NormalModel(
+     title: '使用SSD（Server-Side Decoration）',
+     leading: const Icon(Icons.web_asset),
++    glassRow: true,
+     onTap: onChanged,
+     getTrailing: (theme) => Builder(
+       builder: (context) => Transform.scale(
+@@ -883,6 +885,7 @@ NormalModel _useSSDModel() {
+         alignment: .centerRight,
+         child: Switch(
+           value: file.existsSync(),
++          activeTrackColor: theme.colorScheme.primary,
+           onChanged: (_) =>
+               onChanged(context, (context as Element).markNeedsBuild),
+         ),
 diff --git a/lib/pages/setting/models/video_settings.dart b/lib/pages/setting/models/video_settings.dart
-index dd679e8..8f77dc1 100644
+index dd679e8..72cc3bc 100644
 --- a/lib/pages/setting/models/video_settings.dart
 +++ b/lib/pages/setting/models/video_settings.dart
 @@ -19,6 +19,7 @@ import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
@@ -4190,7 +4606,22 @@ index dd679e8..8f77dc1 100644
  
  List<SettingsModel> get videoSettings => [
    const SwitchModel(
-@@ -210,7 +211,7 @@ Future<void> _showLiveCDNDialog(
+@@ -39,12 +40,14 @@ List<SettingsModel> get videoSettings => [
+     title: 'B站定向流量支持',
+     subtitle: '若套餐含B站定向流量，则会自动使用。可查阅运营商的流量记录确认。',
+     leading: const Icon(Icons.perm_data_setting_outlined),
++    glassRow: true,
+     getTrailing: (theme) => IgnorePointer(
+       child: Transform.scale(
+         scale: 0.8,
+         alignment: Alignment.centerRight,
+         child: Switch(
+           value: true,
++          activeTrackColor: theme.colorScheme.primary,
+           onChanged: (_) {},
+           thumbIcon: WidgetStateProperty.all(
+             const Icon(Icons.lock_outline_rounded),
+@@ -210,7 +213,7 @@ Future<void> _showLiveCDNDialog(
    String host = Pref.liveCdnUrl ?? '';
    String? res = await showDialog<String>(
      context: context,
@@ -4199,7 +4630,7 @@ index dd679e8..8f77dc1 100644
        title: const Text('输入CDN host'),
        content: TextFormField(
          initialValue: host,
-@@ -481,7 +482,7 @@ void _showAutoSyncDialog(BuildContext context, VoidCallback setState) {
+@@ -481,7 +484,7 @@ void _showAutoSyncDialog(BuildContext context, VoidCallback setState) {
    String autosync = Pref.autosync.toString();
    showDialog(
      context: context,
@@ -4208,7 +4639,7 @@ index dd679e8..8f77dc1 100644
        title: const Text('自动同步'),
        content: TextFormField(
          autofocus: true,
-@@ -528,7 +529,7 @@ void _showDecimalDialog(
+@@ -528,7 +531,7 @@ void _showDecimalDialog(
    String value = (GStorage.setting.get(key) ?? defVal).toString();
    showDialog(
      context: context,
@@ -4238,6 +4669,18 @@ index 6c763ca..21b6bed 100644
                        clipBehavior: .hardEdge,
                        contentPadding: const .symmetric(vertical: 16),
                        title: const Text('Color Picker'),
+diff --git a/lib/pages/setting/pages/fullscreen_sc.dart b/lib/pages/setting/pages/fullscreen_sc.dart
+index 8f4e98e..e8c0dd7 100644
+--- a/lib/pages/setting/pages/fullscreen_sc.dart
++++ b/lib/pages/setting/pages/fullscreen_sc.dart
+@@ -111,6 +111,7 @@ class _FullScreenScState extends State<FullScreenSc> {
+               alignment: .centerRight,
+               child: Switch(
+                 value: _enable,
++                activeTrackColor: Theme.of(context).colorScheme.primary,
+                 onChanged: _onEnableChanged,
+               ),
+             ),
 diff --git a/lib/pages/setting/pages/logs.dart b/lib/pages/setting/pages/logs.dart
 index a6afb5f..f7e46b3 100644
 --- a/lib/pages/setting/pages/logs.dart
@@ -4330,6 +4773,39 @@ index fc87a91..4d65cec 100644
        title: widget.title,
        contentPadding: const EdgeInsets.only(
          top: 20,
+diff --git a/lib/pages/setting/widgets/glass_setting_row.dart b/lib/pages/setting/widgets/glass_setting_row.dart
+new file mode 100644
+index 0000000..25e7c34
+--- /dev/null
++++ b/lib/pages/setting/widgets/glass_setting_row.dart
+@@ -0,0 +1,27 @@
++import 'package:PiliPlus/common/widgets/liquid_glass/liquid_glass.dart';
++import 'package:material_ui/material_ui.dart';
++
++/// A transparent glass capsule for a settings row.
++///
++/// Only the glass is clear; the switch inside keeps using the app's primary
++/// colour for its active track.
++class GlassSettingRow extends StatelessWidget {
++  const GlassSettingRow({super.key, required this.child});
++
++  final Widget child;
++
++  @override
++  Widget build(BuildContext context) {
++    if (!liquidGlassEnabled) {
++      return child;
++    }
++    return Padding(
++      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
++      child: GlassButtonSurface(
++        borderRadius: const BorderRadius.all(Radius.circular(28)),
++        shadows: null,
++        child: child,
++      ),
++    );
++  }
++}
 diff --git a/lib/pages/setting/widgets/multi_select_dialog.dart b/lib/pages/setting/widgets/multi_select_dialog.dart
 index 33825c0..d3c4871 100644
 --- a/lib/pages/setting/widgets/multi_select_dialog.dart
@@ -4350,6 +4826,49 @@ index 33825c0..d3c4871 100644
        clipBehavior: Clip.hardEdge,
        title: Text(widget.title),
        contentPadding: const EdgeInsets.only(top: 12),
+diff --git a/lib/pages/setting/widgets/normal_item.dart b/lib/pages/setting/widgets/normal_item.dart
+index 2b35192..8b6de5a 100644
+--- a/lib/pages/setting/widgets/normal_item.dart
++++ b/lib/pages/setting/widgets/normal_item.dart
+@@ -1,4 +1,5 @@
+ import 'package:PiliPlus/common/widgets/flutter/list_tile.dart';
++import 'package:PiliPlus/pages/setting/widgets/glass_setting_row.dart';
+ import 'package:material_ui/material_ui.dart' hide ListTile;
+ 
+ class NormalItem extends StatefulWidget {
+@@ -11,6 +12,7 @@ class NormalItem extends StatefulWidget {
+   final void Function(BuildContext context, VoidCallback setState)? onTap;
+   final EdgeInsetsGeometry? contentPadding;
+   final TextStyle? titleStyle;
++  final bool glassRow;
+ 
+   const NormalItem({
+     this.title,
+@@ -22,6 +24,7 @@ class NormalItem extends StatefulWidget {
+     this.onTap,
+     this.contentPadding,
+     this.titleStyle,
++    this.glassRow = false,
+     super.key,
+   }) : assert(title != null || getTitle != null);
+ 
+@@ -42,7 +45,7 @@ class _NormalItemState extends State<NormalItem> {
+         ),
+       );
+     }
+-    return ListTile(
++    final item = ListTile(
+       contentPadding: widget.contentPadding,
+       onTap: widget.onTap == null
+           ? null
+@@ -55,6 +58,7 @@ class _NormalItemState extends State<NormalItem> {
+       leading: widget.leading,
+       trailing: widget.getTrailing?.call(theme),
+     );
++    return widget.glassRow ? GlassSettingRow(child: item) : item;
+   }
+ 
+   void refresh() {
 diff --git a/lib/pages/setting/widgets/ordered_multi_select_dialog.dart b/lib/pages/setting/widgets/ordered_multi_select_dialog.dart
 index e351338..b84ed79 100644
 --- a/lib/pages/setting/widgets/ordered_multi_select_dialog.dart
@@ -4433,6 +4952,48 @@ index eb5609e..5905c0c 100644
        title: widget.title,
        contentPadding: const .only(top: 20, left: 8, right: 8, bottom: 8),
        content: SizedBox(
+diff --git a/lib/pages/setting/widgets/switch_item.dart b/lib/pages/setting/widgets/switch_item.dart
+index 2414484..9424bce 100644
+--- a/lib/pages/setting/widgets/switch_item.dart
++++ b/lib/pages/setting/widgets/switch_item.dart
+@@ -1,5 +1,6 @@
+ import 'package:PiliPlus/common/widgets/dialog/dialog.dart';
+ import 'package:PiliPlus/common/widgets/flutter/list_tile.dart';
++import 'package:PiliPlus/pages/setting/widgets/glass_setting_row.dart';
+ import 'package:PiliPlus/utils/storage.dart';
+ import 'package:PiliPlus/utils/storage_key.dart';
+ import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
+@@ -96,6 +97,7 @@ class _SetSwitchItemState extends State<SetSwitchItem> {
+       alignment: .centerRight,
+       child: Switch(
+         value: val,
++        activeTrackColor: theme.colorScheme.primary,
+         onChanged: switchChange,
+       ),
+     );
+@@ -112,8 +114,9 @@ class _SetSwitchItemState extends State<SetSwitchItem> {
+       trailing: trailing,
+     );
+ 
++    final Widget content;
+     if (widget.isSplit) {
+-      return Row(
++      content = Row(
+         children: [
+           Expanded(child: child(null)),
+           SizedBox(
+@@ -129,8 +132,10 @@ class _SetSwitchItemState extends State<SetSwitchItem> {
+           ),
+         ],
+       );
++    } else {
++      content = child(switchBtn);
+     }
+ 
+-    return child(switchBtn);
++    return GlassSettingRow(child: content);
+   }
+ }
 diff --git a/lib/pages/sponsor_block/block_mixin.dart b/lib/pages/sponsor_block/block_mixin.dart
 index bb4c4f1..cd24275 100644
 --- a/lib/pages/sponsor_block/block_mixin.dart
@@ -4729,6 +5290,74 @@ index 8cda520..33479fa 100644
                      title: const Text('确定无误再提交'),
                      actions: [
                        TextButton(
+diff --git a/lib/pages/video/reply/view.dart b/lib/pages/video/reply/view.dart
+index 13d8361..0af7c48 100644
+--- a/lib/pages/video/reply/view.dart
++++ b/lib/pages/video/reply/view.dart
+@@ -2,6 +2,7 @@ import 'package:PiliPlus/common/skeleton/video_reply.dart';
+ import 'package:PiliPlus/common/sliver_single_child_delegate.dart';
+ import 'package:PiliPlus/common/style.dart';
+ import 'package:PiliPlus/common/widgets/flutter/refresh_indicator.dart';
++import 'package:PiliPlus/common/widgets/liquid_glass/liquid_glass.dart';
+ import 'package:PiliPlus/common/widgets/loading_widget/http_error.dart';
+ import 'package:PiliPlus/common/widgets/scaffold/simple_scaffold.dart';
+ import 'package:PiliPlus/common/widgets/sliver/sliver_floating_header.dart';
+@@ -122,20 +123,41 @@ class _VideoReplyPanelState extends State<VideoReplyPanel>
+             child: ViewSafeArea.bottom(
+               minRight: kFloatingActionButtonMargin,
+               minBottom: kFloatingActionButtonMargin,
+-              child: FloatingActionButton(
+-                heroTag: null,
+-                onPressed: () {
+-                  feedBack();
+-                  controller.onReply(
+-                    null,
+-                    oid: controller.videoCtr.aid,
+-                    replyType: controller.replyType,
+-                    mentionItem: controller.mentionItem,
+-                  );
+-                },
+-                tooltip: '发表评论',
+-                child: const Icon(Icons.reply),
+-              ),
++              child: liquidGlassEnabled
++                  ? GlassIconButton(
++                      icon: Icons.reply,
++                      size: 56,
++                      iconSize: 28,
++                      iconColor: colorScheme.onPrimary,
++                      look: tintedGlassLook(
++                        context,
++                        colorScheme.primary.withValues(alpha: 0.66),
++                      ),
++                      tooltip: '发表评论',
++                      onPressed: () {
++                        feedBack();
++                        controller.onReply(
++                          null,
++                          oid: controller.videoCtr.aid,
++                          replyType: controller.replyType,
++                          mentionItem: controller.mentionItem,
++                        );
++                      },
++                    )
++                  : FloatingActionButton(
++                      heroTag: null,
++                      onPressed: () {
++                        feedBack();
++                        controller.onReply(
++                          null,
++                          oid: controller.videoCtr.aid,
++                          replyType: controller.replyType,
++                          mentionItem: controller.mentionItem,
++                        );
++                      },
++                      tooltip: '发表评论',
++                      child: const Icon(Icons.reply),
++                    ),
+             ),
+           ),
+         ),
 diff --git a/lib/pages/video/reply/widgets/reply_item_grpc.dart b/lib/pages/video/reply/widgets/reply_item_grpc.dart
 index b0ee1d7..4a4412a 100644
 --- a/lib/pages/video/reply/widgets/reply_item_grpc.dart
@@ -4790,7 +5419,7 @@ index 9649427..db56dcf 100644
          contentPadding: const EdgeInsets.symmetric(vertical: 16),
          title: const Text('Color Picker'),
 diff --git a/lib/pages/video/view.dart b/lib/pages/video/view.dart
-index 0a093a8..9794662 100644
+index 0a093a8..b2635a3 100644
 --- a/lib/pages/video/view.dart
 +++ b/lib/pages/video/view.dart
 @@ -84,6 +84,7 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
@@ -4801,17 +5430,139 @@ index 0a093a8..9794662 100644
  
  const _kIconShaows = [Shadow(blurRadius: 1.5, color: Colors.black)];
  
-@@ -1079,7 +1080,7 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
+@@ -599,7 +600,7 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
+       leading: Row(
+         mainAxisSize: .min,
+         children: [
+-          SizedBox(
++          GlassButtonSurface(child: SizedBox(
+             width: 42,
+             height: 34,
+             child: IconButton(
+@@ -611,8 +612,8 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
+               ),
+               onPressed: Get.back,
+             ),
+-          ),
+-          SizedBox(
++          )),
++          GlassButtonSurface(child: SizedBox(
+             width: 42,
+             height: 34,
+             child: IconButton(
+@@ -624,13 +625,13 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
+               ),
+               onPressed: videoDetailController.plPlayerController.onCloseAll,
+             ),
+-          ),
++          )),
+         ],
+       ),
+       content: playBtn,
+       action: videoDetailController.playedTime == null
+           ? _moreBtn(colorScheme.onSurface)
+-          : SizedBox(
++          : GlassButtonSurface(child: SizedBox(
+               width: 42,
+               height: 34,
+               child: IconButton(
+@@ -646,7 +647,7 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
+                   color: colorScheme.onSurface,
+                 ),
+               ),
+-            ),
++            )),
+     );
+   }
+ 
+@@ -1016,7 +1017,7 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
+             height: kToolbarHeight,
+             child: Row(
+               children: [
+-                SizedBox(
++                GlassButtonSurface(child: SizedBox(
+                   width: 42,
+                   height: 34,
+                   child: IconButton(
+@@ -1034,8 +1035,8 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
+                     ),
+                     onPressed: Get.back,
+                   ),
+-                ),
+-                SizedBox(
++                )),
++                GlassButtonSurface(child: SizedBox(
+                   width: 42,
+                   height: 34,
+                   child: IconButton(
+@@ -1054,7 +1055,7 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
+                     onPressed:
+                         videoDetailController.plPlayerController.onCloseAll,
+                   ),
+-                ),
++                )),
+                 const Spacer(),
+                 _moreBtn(
+                   Colors.white,
+@@ -1079,7 +1080,17 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
      return const SizedBox.shrink();
    });
  
 -  Widget _moreBtn(Color color, {List<Shadow>? shadows}) => PopupMenuButton(
-+  Widget _moreBtn(Color color, {List<Shadow>? shadows}) => GlassPopupMenuButton(
++  Widget _moreBtn(Color color, {List<Shadow>? shadows}) => GlassButtonSurface(
++    child: SizedBox(
++      width: 42,
++      height: 34,
++      child: GlassPopupMenuButton(
++        padding: EdgeInsets.zero,
++        style: const ButtonStyle(
++          minimumSize: WidgetStatePropertyAll(Size(42, 34)),
++          padding: WidgetStatePropertyAll(EdgeInsets.zero),
++          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
++        ),
      icon: Icon(
        size: 22,
        Icons.more_vert,
+@@ -1123,6 +1134,8 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
+         child: const Text('举报'),
+       ),
+     ],
++        ),
++    ),
+   );
+ 
+   Widget plPlayer({
+@@ -1456,7 +1469,7 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
+         playIcon: const PlayIcon(),
+         toolbar: Row(
+           children: [
+-            SizedBox(
++            GlassButtonSurface(child: SizedBox(
+               width: 42,
+               height: 34,
+               child: IconButton(
+@@ -1469,8 +1482,8 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
+                 ),
+                 onPressed: Get.back,
+               ),
+-            ),
+-            SizedBox(
++            )),
++            GlassButtonSurface(child: SizedBox(
+               width: 42,
+               height: 34,
+               child: IconButton(
+@@ -1483,7 +1496,7 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
+                 ),
+                 onPressed: videoDetailController.plPlayerController.onCloseAll,
+               ),
+-            ),
++            )),
+             const Spacer(),
+             _moreBtn(Colors.white, shadows: _kIconShaows),
+           ],
 diff --git a/lib/pages/video/widgets/header_control.dart b/lib/pages/video/widgets/header_control.dart
-index 8f66ad1..b80f877 100644
+index 8f66ad1..ea5d4bd 100644
 --- a/lib/pages/video/widgets/header_control.dart
 +++ b/lib/pages/video/widgets/header_control.dart
 @@ -63,6 +63,7 @@ import 'package:get/get.dart';
@@ -4926,16 +5677,6 @@ index 8f66ad1..b80f877 100644
 -                border: Border(
 -                  bottom: BorderSide(
 -                    color: theme.colorScheme.outline.withValues(alpha: 0.1),
--                  ),
--                ),
--              ),
--              child: Row(
--                mainAxisAlignment: MainAxisAlignment.spaceBetween,
--                children: [
--                  const Text('弹幕列表'),
--                  iconButton(
--                    onPressed: () => setState(() {}),
--                    icon: const Icon(Icons.refresh),
 +          child: Column(
 +            children: [
 +              Container(
@@ -4947,6 +5688,16 @@ index 8f66ad1..b80f877 100644
 +                      color: theme.colorScheme.outline.withValues(alpha: 0.1),
 +                    ),
                    ),
+                 ),
+-              ),
+-              child: Row(
+-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+-                children: [
+-                  const Text('弹幕列表'),
+-                  iconButton(
+-                    onPressed: () => setState(() {}),
+-                    icon: const Icon(Icons.refresh),
+-                  ),
 -                ],
 -              ),
 -            ),
@@ -4956,7 +5707,7 @@ index 8f66ad1..b80f877 100644
 -                clipBehavior: .hardEdge,
 -                borderRadius: const BorderRadius.vertical(
 -                  bottom: Radius.circular(12),
-                 ),
+-                ),
 -                child: CustomScrollView(
 -                  slivers: [
 -                    ?_buildDanmakuList(ctr.staticDanmaku.nonNulls.toList()),
@@ -5001,6 +5752,54 @@ index 8f66ad1..b80f877 100644
          ),
        );
      });
+@@ -1539,7 +1534,7 @@ class HeaderControlState extends State<HeaderControl>
+     return Row(
+       mainAxisSize: .min,
+       children: [
+-        SizedBox(
++        GlassButtonSurface(child: SizedBox(
+           width: btnWidth,
+           height: btnHeight,
+           child: IconButton(
+@@ -1553,9 +1548,9 @@ class HeaderControlState extends State<HeaderControl>
+             onPressed: () =>
+                 plPlayerController.onPopInvokedWithResult(false, null),
+           ),
+-        ),
++        )),
+         if (!plPlayerController.isDesktopPip && (!isFullScreen || !isPortrait))
+-          SizedBox(
++          GlassButtonSurface(child: SizedBox(
+             width: btnWidth,
+             height: btnHeight,
+             child: IconButton(
+@@ -1568,7 +1563,7 @@ class HeaderControlState extends State<HeaderControl>
+               ),
+               onPressed: plPlayerController.onCloseAll,
+             ),
+-          ),
++          )),
+       ],
+     );
+   }
+@@ -1758,7 +1753,7 @@ class HeaderControlState extends State<HeaderControl>
+               ),
+             ),
+           ),
+-        SizedBox(
++        GlassButtonSurface(child: SizedBox(
+           width: btnWidth,
+           height: btnHeight,
+           child: IconButton(
+@@ -1771,7 +1766,7 @@ class HeaderControlState extends State<HeaderControl>
+               color: Colors.white,
+             ),
+           ),
+-        ),
++        )),
+       ],
+     );
+   }
 diff --git a/lib/pages/video/widgets/header_mixin.dart b/lib/pages/video/widgets/header_mixin.dart
 index c375b54..fbec31c 100644
 --- a/lib/pages/video/widgets/header_mixin.dart
