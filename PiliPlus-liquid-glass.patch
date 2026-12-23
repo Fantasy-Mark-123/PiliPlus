@@ -888,65 +888,19 @@ index 0000000..175076a
 +}
 diff --git a/lib/common/widgets/liquid_glass/glass_buttons.dart b/lib/common/widgets/liquid_glass/glass_buttons.dart
 new file mode 100644
-index 0000000..39e9e14
+index 0000000..397e32b
 --- /dev/null
 +++ b/lib/common/widgets/liquid_glass/glass_buttons.dart
-@@ -0,0 +1,206 @@
+@@ -0,0 +1,160 @@
 +import 'package:liquid_glass_shader/liquid_glass_shader.dart'
 +    show GlassLook, GlassStyle;
 +import 'package:material_ui/material_ui.dart';
 +
 +import 'package:PiliPlus/common/widgets/liquid_glass/glass_base.dart';
 +
-+/// A transparent glass frame around an existing icon button or menu button.
-+///
-+/// The child keeps its own tap handling and tooltip. On non-glass platforms
-+/// this is a no-op so the original control keeps its appearance.
-+class GlassButtonSurface extends StatelessWidget {
-+  const GlassButtonSurface({
-+    super.key,
-+    required this.child,
-+    this.borderRadius = const BorderRadius.all(Radius.circular(21)),
-+    this.padding = EdgeInsets.zero,
-+    this.shadows = const [
-+      BoxShadow(
-+        color: Color(0x1F000000),
-+        blurRadius: 12,
-+        offset: Offset(0, 3),
-+      ),
-+    ],
-+  });
-+
-+  final Widget child;
-+  final BorderRadiusGeometry borderRadius;
-+  final EdgeInsetsGeometry padding;
-+  final List<BoxShadow>? shadows;
-+
-+  @override
-+  Widget build(BuildContext context) {
-+    if (!liquidGlassEnabled) {
-+      return child;
-+    }
-+    return PiliGlass(
-+      style: GlassStyle.clear,
-+      borderRadius: borderRadius,
-+      shadows: shadows,
-+      child: Padding(
-+        padding: padding,
-+        child: Material(
-+          type: MaterialType.transparency,
-+          borderRadius: borderRadius,
-+          clipBehavior: Clip.antiAlias,
-+          child: child,
-+        ),
-+      ),
-+    );
-+  }
-+}
-+
 +/// A round glass button with an icon and an optional tooltip.
 +///
-+/// Unlike [GlassButtonSurface], this owns the button semantics. It is used
++/// This owns the button semantics. It is used
 +/// where the button is created from scratch (for example the home search
 +/// action or the theme-tinted reply action).
 +class GlassIconButton extends StatelessWidget {
@@ -5466,7 +5420,7 @@ index 8cda520..33479fa 100644
                      actions: [
                        TextButton(
 diff --git a/lib/pages/video/reply/view.dart b/lib/pages/video/reply/view.dart
-index 13d8361..0af7c48 100644
+index 13d8361..c1fe4b8 100644
 --- a/lib/pages/video/reply/view.dart
 +++ b/lib/pages/video/reply/view.dart
 @@ -2,6 +2,7 @@ import 'package:PiliPlus/common/skeleton/video_reply.dart';
@@ -5477,10 +5431,15 @@ index 13d8361..0af7c48 100644
  import 'package:PiliPlus/common/widgets/loading_widget/http_error.dart';
  import 'package:PiliPlus/common/widgets/scaffold/simple_scaffold.dart';
  import 'package:PiliPlus/common/widgets/sliver/sliver_floating_header.dart';
-@@ -122,20 +123,41 @@ class _VideoReplyPanelState extends State<VideoReplyPanel>
-             child: ViewSafeArea.bottom(
-               minRight: kFloatingActionButtonMargin,
-               minBottom: kFloatingActionButtonMargin,
+@@ -117,26 +118,44 @@ class _VideoReplyPanelState extends State<VideoReplyPanel>
+               Obx(() => _buildBody(controller.loadingState.value)),
+             ],
+           ),
+-          fab: SlideTransition(
+-            position: fabAnimation,
+-            child: ViewSafeArea.bottom(
+-              minRight: kFloatingActionButtonMargin,
+-              minBottom: kFloatingActionButtonMargin,
 -              child: FloatingActionButton(
 -                heroTag: null,
 -                onPressed: () {
@@ -5495,7 +5454,11 @@ index 13d8361..0af7c48 100644
 -                tooltip: '发表评论',
 -                child: const Icon(Icons.reply),
 -              ),
-+              child: liquidGlassEnabled
+-            ),
++          fab: ViewSafeArea.bottom(
++            minRight: kFloatingActionButtonMargin,
++            minBottom: kFloatingActionButtonMargin,
++            child: liquidGlassEnabled
 +                  ? GlassIconButton(
 +                      icon: Icons.reply,
 +                      size: 56,
@@ -5530,9 +5493,9 @@ index 13d8361..0af7c48 100644
 +                      tooltip: '发表评论',
 +                      child: const Icon(Icons.reply),
 +                    ),
-             ),
            ),
          ),
+       ),
 diff --git a/lib/pages/video/reply/widgets/reply_item_grpc.dart b/lib/pages/video/reply/widgets/reply_item_grpc.dart
 index b0ee1d7..4a4412a 100644
 --- a/lib/pages/video/reply/widgets/reply_item_grpc.dart
@@ -5594,7 +5557,7 @@ index 9649427..db56dcf 100644
          contentPadding: const EdgeInsets.symmetric(vertical: 16),
          title: const Text('Color Picker'),
 diff --git a/lib/pages/video/view.dart b/lib/pages/video/view.dart
-index 0a093a8..a7c6e0b 100644
+index 0a093a8..9794662 100644
 --- a/lib/pages/video/view.dart
 +++ b/lib/pages/video/view.dart
 @@ -84,6 +84,7 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
@@ -5605,160 +5568,17 @@ index 0a093a8..a7c6e0b 100644
  
  const _kIconShaows = [Shadow(blurRadius: 1.5, color: Colors.black)];
  
-@@ -599,9 +600,9 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
-       leading: Row(
-         mainAxisSize: .min,
-         children: [
--          SizedBox(
-+          GlassButtonSurface(child: SizedBox(
-             width: 42,
--            height: 34,
-+            height: 42,
-             child: IconButton(
-               tooltip: '返回',
-               icon: Icon(
-@@ -611,10 +612,10 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
-               ),
-               onPressed: Get.back,
-             ),
--          ),
--          SizedBox(
-+          )),
-+          GlassButtonSurface(child: SizedBox(
-             width: 42,
--            height: 34,
-+            height: 42,
-             child: IconButton(
-               tooltip: '返回主页',
-               icon: Icon(
-@@ -624,15 +625,15 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
-               ),
-               onPressed: videoDetailController.plPlayerController.onCloseAll,
-             ),
--          ),
-+          )),
-         ],
-       ),
-       content: playBtn,
-       action: videoDetailController.playedTime == null
-           ? _moreBtn(colorScheme.onSurface)
--          : SizedBox(
-+          : GlassButtonSurface(child: SizedBox(
-               width: 42,
--              height: 34,
-+              height: 42,
-               child: IconButton(
-                 tooltip: "更多设置",
-                 style: const ButtonStyle(
-@@ -646,7 +647,7 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
-                   color: colorScheme.onSurface,
-                 ),
-               ),
--            ),
-+            )),
-     );
-   }
- 
-@@ -1016,9 +1017,9 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
-             height: kToolbarHeight,
-             child: Row(
-               children: [
--                SizedBox(
-+                GlassButtonSurface(child: SizedBox(
-                   width: 42,
--                  height: 34,
-+                  height: 42,
-                   child: IconButton(
-                     tooltip: '返回',
-                     icon: const Icon(
-@@ -1034,10 +1035,10 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
-                     ),
-                     onPressed: Get.back,
-                   ),
--                ),
--                SizedBox(
-+                )),
-+                GlassButtonSurface(child: SizedBox(
-                   width: 42,
--                  height: 34,
-+                  height: 42,
-                   child: IconButton(
-                     tooltip: '返回主页',
-                     icon: const Icon(
-@@ -1054,7 +1055,7 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
-                     onPressed:
-                         videoDetailController.plPlayerController.onCloseAll,
-                   ),
--                ),
-+                )),
-                 const Spacer(),
-                 _moreBtn(
-                   Colors.white,
-@@ -1079,7 +1080,17 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
+@@ -1079,7 +1080,7 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
      return const SizedBox.shrink();
    });
  
 -  Widget _moreBtn(Color color, {List<Shadow>? shadows}) => PopupMenuButton(
-+  Widget _moreBtn(Color color, {List<Shadow>? shadows}) => GlassButtonSurface(
-+    child: SizedBox(
-+      width: 42,
-+      height: 42,
-+      child: GlassPopupMenuButton(
-+        padding: EdgeInsets.zero,
-+        style: const ButtonStyle(
-+          minimumSize: WidgetStatePropertyAll(Size(42, 42)),
-+          padding: WidgetStatePropertyAll(EdgeInsets.zero),
-+          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-+        ),
++  Widget _moreBtn(Color color, {List<Shadow>? shadows}) => GlassPopupMenuButton(
      icon: Icon(
        size: 22,
        Icons.more_vert,
-@@ -1123,6 +1134,8 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
-         child: const Text('举报'),
-       ),
-     ],
-+        ),
-+    ),
-   );
- 
-   Widget plPlayer({
-@@ -1456,9 +1469,9 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
-         playIcon: const PlayIcon(),
-         toolbar: Row(
-           children: [
--            SizedBox(
-+            GlassButtonSurface(child: SizedBox(
-               width: 42,
--              height: 34,
-+              height: 42,
-               child: IconButton(
-                 tooltip: '返回',
-                 icon: const Icon(
-@@ -1469,10 +1482,10 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
-                 ),
-                 onPressed: Get.back,
-               ),
--            ),
--            SizedBox(
-+            )),
-+            GlassButtonSurface(child: SizedBox(
-               width: 42,
--              height: 34,
-+              height: 42,
-               child: IconButton(
-                 tooltip: '返回主页',
-                 icon: const Icon(
-@@ -1483,7 +1496,7 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
-                 ),
-                 onPressed: videoDetailController.plPlayerController.onCloseAll,
-               ),
--            ),
-+            )),
-             const Spacer(),
-             _moreBtn(Colors.white, shadows: _kIconShaows),
-           ],
 diff --git a/lib/pages/video/widgets/header_control.dart b/lib/pages/video/widgets/header_control.dart
-index 8f66ad1..ba9da6d 100644
+index 8f66ad1..b80f877 100644
 --- a/lib/pages/video/widgets/header_control.dart
 +++ b/lib/pages/video/widgets/header_control.dart
 @@ -63,6 +63,7 @@ import 'package:get/get.dart';
@@ -5873,6 +5693,16 @@ index 8f66ad1..ba9da6d 100644
 -                border: Border(
 -                  bottom: BorderSide(
 -                    color: theme.colorScheme.outline.withValues(alpha: 0.1),
+-                  ),
+-                ),
+-              ),
+-              child: Row(
+-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+-                children: [
+-                  const Text('弹幕列表'),
+-                  iconButton(
+-                    onPressed: () => setState(() {}),
+-                    icon: const Icon(Icons.refresh),
 +          child: Column(
 +            children: [
 +              Container(
@@ -5884,16 +5714,6 @@ index 8f66ad1..ba9da6d 100644
 +                      color: theme.colorScheme.outline.withValues(alpha: 0.1),
 +                    ),
                    ),
-                 ),
--              ),
--              child: Row(
--                mainAxisAlignment: MainAxisAlignment.spaceBetween,
--                children: [
--                  const Text('弹幕列表'),
--                  iconButton(
--                    onPressed: () => setState(() {}),
--                    icon: const Icon(Icons.refresh),
--                  ),
 -                ],
 -              ),
 -            ),
@@ -5903,7 +5723,7 @@ index 8f66ad1..ba9da6d 100644
 -                clipBehavior: .hardEdge,
 -                borderRadius: const BorderRadius.vertical(
 -                  bottom: Radius.circular(12),
--                ),
+                 ),
 -                child: CustomScrollView(
 -                  slivers: [
 -                    ?_buildDanmakuList(ctr.staticDanmaku.nonNulls.toList()),
@@ -5948,63 +5768,6 @@ index 8f66ad1..ba9da6d 100644
          ),
        );
      });
-@@ -1539,9 +1534,9 @@ class HeaderControlState extends State<HeaderControl>
-     return Row(
-       mainAxisSize: .min,
-       children: [
--        SizedBox(
-+        GlassButtonSurface(child: SizedBox(
-           width: btnWidth,
--          height: btnHeight,
-+          height: btnWidth,
-           child: IconButton(
-             tooltip: '返回',
-             style: btnStyle,
-@@ -1553,11 +1548,11 @@ class HeaderControlState extends State<HeaderControl>
-             onPressed: () =>
-                 plPlayerController.onPopInvokedWithResult(false, null),
-           ),
--        ),
-+        )),
-         if (!plPlayerController.isDesktopPip && (!isFullScreen || !isPortrait))
--          SizedBox(
-+          GlassButtonSurface(child: SizedBox(
-             width: btnWidth,
--            height: btnHeight,
-+            height: btnWidth,
-             child: IconButton(
-               tooltip: '返回主页',
-               style: btnStyle,
-@@ -1568,7 +1563,7 @@ class HeaderControlState extends State<HeaderControl>
-               ),
-               onPressed: plPlayerController.onCloseAll,
-             ),
--          ),
-+          )),
-       ],
-     );
-   }
-@@ -1758,9 +1753,9 @@ class HeaderControlState extends State<HeaderControl>
-               ),
-             ),
-           ),
--        SizedBox(
-+        GlassButtonSurface(child: SizedBox(
-           width: btnWidth,
--          height: btnHeight,
-+          height: btnWidth,
-           child: IconButton(
-             tooltip: "更多设置",
-             style: btnStyle,
-@@ -1771,7 +1766,7 @@ class HeaderControlState extends State<HeaderControl>
-               color: Colors.white,
-             ),
-           ),
--        ),
-+        )),
-       ],
-     );
-   }
 diff --git a/lib/pages/video/widgets/header_mixin.dart b/lib/pages/video/widgets/header_mixin.dart
 index c375b54..fbec31c 100644
 --- a/lib/pages/video/widgets/header_mixin.dart
